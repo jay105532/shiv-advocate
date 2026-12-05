@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="104" fill="#17365d"/>
+<path d="M256 72 386 126v112c0 96-54 157-130 202-76-45-130-106-130-202V126z" fill="#f3f6fa" stroke="#c69b45" stroke-width="16"/>
+<path d="M256 150v190M190 190h132M204 340h104" fill="none" stroke="#17365d" stroke-width="18" stroke-linecap="round"/>
+<path d="M184 190 142 275h84zM328 190l-42 85h84z" fill="#c69b45" stroke="#17365d" stroke-width="8" stroke-linejoin="round"/>
+<text x="256" y="410" font-family="Arial,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="#f3f6fa">SAA</text>
+</svg>
