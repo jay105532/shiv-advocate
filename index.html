@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shiv Advocate & Associates — Office & Customer Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#17365d;--gold:#c69b45;--bg:#f3f6fa;--ink:#172033}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:var(--navy);color:white;padding:18px 20px;text-align:center}header h1{font-size:22px;margin:0 0 6px}header p{margin:0;color:#e6edf7}
+main{max-width:1150px;margin:22px auto;padding:0 14px}.card{background:white;padding:18px;border-radius:12px;margin:14px 0;box-shadow:0 3px 12px #14213d12}
+h2,h3{margin-top:0}input,select,textarea,button{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:7px;width:100%;margin:5px 0}
+textarea{min-height:75px}button{background:var(--navy);color:white;border:0;cursor:pointer;font-weight:600}button.secondary{background:#e8edf4;color:var(--navy)}button.danger{background:#9b2c2c}button.receipt-btn{background:linear-gradient(135deg,#b88a36,#e2c16d);color:#172b3a;box-shadow:0 3px 8px #8a6b2d33}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tabs button{width:auto;padding:10px 14px}.tabs button.active{background:var(--gold);color:#172033}
+.hidden{display:none!important}.portal-switch{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}.portal-switch button{width:auto}.portal-note{background:#fff8e8;border:1px solid #ead7aa;border-radius:8px;padding:10px;font-size:13px;line-height:1.5}.portal-result{padding:12px;border-radius:8px;background:#eef7f0;margin-top:10px;overflow-wrap:anywhere;line-height:1.55}.portal-result a{display:inline-block;margin-top:10px;padding:11px 16px;border-radius:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700}.portal-help{font-size:13px;line-height:1.6;color:#475569}.portal-token{letter-spacing:.04em;font-family:ui-monospace,monospace}.portal-card{max-width:650px;margin:20px auto}.portal-heading{display:flex;align-items:center;gap:10px}.portal-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#f5ead2;color:#76551d;font-size:20px;font-weight:800}.muted{color:#64748b}.status{padding:3px 8px;border-radius:20px;background:#edf2f7;display:inline-block;font-size:12px}
+.item{border-top:1px solid #e2e8f0;padding:12px 2px}.client-name{display:inline-block;width:auto;margin:0;padding:0;background:none;color:var(--navy);text-align:left;text-decoration:underline;font-weight:700}.detail-grid{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.detail-cell{background:#f7f9fc;padding:5px 8px;border-radius:6px;flex:1 1 145px;min-width:125px;font-size:13px;line-height:1.35}.detail-cell b{display:inline;color:#64748b;font-size:11px;margin-right:5px}.case-money{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0;padding:7px 9px;background:#f1f5f9;border-radius:7px;font-size:13px}.case-money span{white-space:nowrap}.case-money b{color:#17365d}.case-money .due-amount,.case-money .due-amount b,.due-amount,.due-amount b{color:#dc2626!important;font-weight:800!important}.item{padding:8px 2px}.compact-actions{display:flex;gap:6px;flex-wrap:wrap}.compact-actions button{width:auto;padding:7px 11px;margin:3px 0}@media(max-width:650px){.detail-cell{flex-basis:calc(50% - 5px);min-width:0}.case-money{gap:5px;font-size:12px}}.item strong{display:block;margin-bottom:4px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.small{font-size:13px}#message{white-space:pre-wrap;padding:8px;color:#8b1e1e}
+.overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.stat-card{background:#f7f9fc;border:1px solid #e2e8f0;border-radius:11px;padding:14px;min-width:0}.stat-card .stat-label{font-size:12px;color:#64748b;line-height:1.4}.stat-card .stat-value{font-size:25px;font-weight:800;color:#17365d;margin-top:7px;overflow-wrap:anywhere}.overview-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.overview-panel{border:1px solid #e2e8f0;border-radius:10px;padding:13px;background:#fff}.overview-panel h3{font-size:16px;margin:0 0 8px}.overview-link{width:auto;padding:6px 10px;font-size:12px;margin:3px 0}@media(max-width:750px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-columns{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0;font-size:14px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.row{flex-direction:column;align-items:stretch}header h1{font-size:19px}}
+button:disabled{opacity:.6;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c69b4570;outline-offset:2px}@media(max-width:650px){.portal-card{margin:12px 0}.portal-heading h2{font-size:21px}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#17365d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+</head>
+<body>
+<header style="position:relative;padding-top:58px"><div style="position:absolute;right:16px;top:12px;display:flex;gap:8px;align-items:center"><button id="langToggle" style="width:auto;max-width:110px;background:#c69b45;color:#172033;margin:0">English</button><button id="showCustomerBtn" style="width:auto;background:#fff;color:#17365d;margin:0">Customer Portal</button><button id="showAdminBtn" style="width:auto;background:#fff;color:#17365d;margin:0">Admin Portal</button></div><h1>Shiv Advocate & Associates</h1><p>तहसील & SDM ऑफिस, रामपुरा डाबड़ी, जयपुर, राजस्थान</p></header>
+<main>
+<section class="card portal-card" id="customerPortal">
+ <div class="portal-heading"><div class="portal-mark" aria-label="Shiv Advocate">⚖</div><div><h2 style="margin:0" data-hi="ग्राहक सुविधा केंद्र" data-en="Customer Portal">ग्राहक सुविधा केंद्र</h2><span class="muted small">Shiv Advocate & Associates</span></div></div>
+ <h3 data-hi="अपने दस्तावेज खोजें" data-en="Search Your Documents">अपने दस्तावेज खोजें</h3>
+ <p class="portal-help" data-hi="खोजने के लिए नीचे दिए गए दो विकल्पों में से एक चुनें।" data-en="Choose one of the two search options below.">खोजने के लिए नीचे दिए गए दो विकल्पों में से एक चुनें।</p>
+ <div class="card" style="box-shadow:none;border:1px solid #e2e8f0">
+  <label data-hi="खोज का विकल्प चुनें" data-en="Choose Search Option">खोज का विकल्प चुनें</label>
+  <div class="row"><label style="display:flex;gap:8px;align-items:center"><input style="width:auto" type="radio" name="portalSearchMode" value="mobile" checked> <span data-hi="विकल्प 1: मोबाइल नंबर" data-en="Option 1: Mobile Number">विकल्प 1: मोबाइल नंबर</span></label><label style="display:flex;gap:8px;align-items:center"><input style="width:auto" type="radio" name="portalSearchMode" value="details"> <span data-hi="विकल्प 2: नाम और दस्तावेज की तारीख या नंबर" data-en="Option 2: Name and Document Date or Number">विकल्प 2: नाम और दस्तावेज की तारीख या नंबर</span></label></div>
+  <div id="mobileSearchFields"><label for="portalMobile" data-hi="मोबाइल नंबर" data-en="Mobile Number">मोबाइल नंबर</label><input id="portalMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" autocomplete="tel"></div>
+  <div id="detailsSearchFields" class="hidden"><label for="portalName" data-hi="पूरा नाम" data-en="Full Name">पूरा नाम</label><input id="portalName" placeholder="ग्राहक का पूरा नाम" autocomplete="name"><label data-hi="दस्तावेज की तारीख या दस्तावेज नंबर में से एक भरें" data-en="Enter either document date or document number">दस्तावेज की तारीख या दस्तावेज नंबर में से एक भरें</label><div class="grid"><div><label for="portalDocDate" data-hi="दस्तावेज की तारीख" data-en="Document Date">दस्तावेज की तारीख</label><input id="portalDocDate" type="date"></div><div><label for="portalDocNo" data-hi="दस्तावेज नंबर" data-en="Document Number">दस्तावेज नंबर</label><input id="portalDocNo" placeholder="Document / Registration Number"></div></div></div>
+  <button id="searchCustomerDocsBtn" type="button" data-hi="दस्तावेज खोजें" data-en="Search Documents">दस्तावेज खोजें</button>
+ </div>
+ <div id="customerSearchResults" class="portal-result" role="status" aria-live="polite">अपना खोज विकल्प चुनकर जानकारी भरें।</div>
+ <p class="portal-note" data-hi="सुरक्षा: गलत जानकारी पर दस्तावेज नहीं दिखेंगे। Token 10 मिनट बाद expire होगा और सफल उपयोग के बाद दोबारा काम नहीं करेगा। ग्राहक पोर्टल पर फीस और भुगतान की जानकारी नहीं दिखाई जाती।" data-en="Security: documents are not shown for mismatched details. Tokens expire after 10 minutes and cannot be reused. Fees and payment details are never shown in the customer portal.">सुरक्षा: गलत जानकारी पर दस्तावेज नहीं दिखेंगे। Token 10 मिनट बाद expire होगा और सफल उपयोग के बाद दोबारा काम नहीं करेगा। ग्राहक पोर्टल पर फीस और भुगतान की जानकारी नहीं दिखाई जाती।</p>
+</section>
+<section class="card hidden" id="loginBox"><h2>Admin Login</h2>
+<input id="email" type="email" value="jay105532@gmail.com" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Supabase Admin Password">
+<button id="loginBtn">Login</button></section>
+<section class="card hidden" id="mfaBox"><h2>Google Authenticator Verification</h2><p>अपने Authenticator ऐप का 6 अंकों का कोड डालें।</p>
+<input id="totp" inputmode="numeric" maxlength="6" placeholder="6 digit code"><button id="verifyBtn">Verify Code</button></section>
+<section id="dashboard" class="hidden">
+<div class="card"><div class="row"><div><h2>Admin Dashboard</h2><span class="muted small">केवल MFA सत्यापन के बाद उपलब्ध</span></div><button class="secondary" id="refreshBtn">Refresh</button><button class="danger" id="logoutBtn">Logout</button></div>
+<div class="tabs">
+<button data-tab="overviewTab" class="active">मुख्य Dashboard</button><button data-tab="customersTab">ग्राहक</button><button data-tab="casesTab">केस / कार्य</button><button data-tab="paymentsTab">भुगतान</button><button data-tab="documentsTab">दस्तावेज</button><button data-tab="tokenRequestsTab">Token Requests</button>
+</div></div>
+<section id="overviewTab" class="tabPanel">
+ <div class="card"><div class="row"><div><h3>मुख्य Dashboard / Office Overview</h3><span class="small muted">ग्राहक, कार्य, भुगतान और दस्तावेजों का सारांश</span></div><button class="secondary overview-link" id="overviewRefreshBtn">डेटा Refresh करें</button></div>
+  <div class="overview-grid">
+   <div class="stat-card"><div class="stat-label">कुल ग्राहक</div><div class="stat-value" id="ovCustomers">0</div></div>
+   <div class="stat-card"><div class="stat-label">कुल केस / कार्य</div><div class="stat-value" id="ovCases">0</div></div>
+   <div class="stat-card"><div class="stat-label">चल रहे / Pending कार्य</div><div class="stat-value" id="ovPendingCases">0</div></div>
+   <div class="stat-card"><div class="stat-label">डिलीवरी बाकी दस्तावेज</div><div class="stat-value" id="ovUndelivered">0</div></div>
+   <div class="stat-card"><div class="stat-label">कुल फीस</div><div class="stat-value" id="ovTotalFees">₹0</div></div>
+   <div class="stat-card"><div class="stat-label">कुल प्राप्त भुगतान</div><div class="stat-value" id="ovPaid">₹0</div></div>
+   <div class="stat-card"><div class="stat-label">कुल बाकी भुगतान</div><div class="stat-value" id="ovDue">₹0</div></div>
+   <div class="stat-card"><div class="stat-label">टोकन अनुरोध (Pending)</div><div class="stat-value" id="ovTokenRequests">—</div></div>
+  </div>
+  <div class="overview-columns">
+   <div class="overview-panel"><h3>काम की स्थिति</h3><div id="ovStatusSummary" class="small muted">लोड हो रहा है...</div><button class="secondary overview-link" data-go-tab="casesTab">सभी केस देखें</button></div>
+   <div class="overview-panel"><h3>बाकी भुगतान वाले ग्राहक / केस</h3><div id="ovDueList" class="small muted">लोड हो रहा है...</div><button class="secondary overview-link" data-go-tab="paymentsTab">भुगतान खोलें</button></div>
+   <div class="overview-panel"><h3>डिलीवरी बाकी दस्तावेज</h3><div id="ovDeliveryList" class="small muted">लोड हो रहा है...</div><button class="secondary overview-link" data-go-tab="casesTab">केस सूची खोलें</button></div>
+   <div class="overview-panel"><h3>हाल के ग्राहक</h3><div id="ovRecentCustomers" class="small muted">लोड हो रहा है...</div><button class="secondary overview-link" data-go-tab="customersTab">ग्राहक सूची खोलें</button></div>
+  </div>
+ </div>
+</section>
+<section id="customersTab" class="tabPanel">
+<div class="card"><h3>नया ग्राहक जोड़ें</h3><div class="grid"><input id="customerName" placeholder="ग्राहक का पूरा नाम"><input id="customerMobile" type="tel" placeholder="मोबाइल नंबर"></div><button id="addCustomerBtn">ग्राहक जोड़ें</button></div>
+<div class="card"><h3>ग्राहक सूची</h3><input id="customerSearch" placeholder="नाम या मोबाइल से खोजें"><div id="customerList">लोड हो रहा है...</div></div>
+<div class="card hidden" id="customerProfile"><h3>ग्राहक विवरण / Customer Profile</h3><input id="profileName" placeholder="ग्राहक का पूरा नाम"><input id="profileMobile" placeholder="मोबाइल नंबर"><div class="row"><button id="saveCustomerBtn">ग्राहक अपडेट करें</button><button class="secondary" id="closeProfileBtn">बंद करें</button><button class="danger" id="deleteCustomerBtn">ग्राहक Delete करें</button></div><h3>इस ग्राहक के केस / कार्य</h3><div id="profileCases"></div></div>
+<div class="card hidden" id="caseEditor"><h3>पूरा केस विवरण अपडेट करें</h3><p class="small muted">यहाँ बदलाव करने के बाद “सभी विवरण अपडेट करें” दबाएँ। भुगतान इतिहास अलग से सुरक्षित रहेगा।</p>
+<input id="editCaseId" type="hidden">
+<label>पक्षकारों के नाम (कॉमा लगाकर अलग करें)</label><input id="editPartyNames" placeholder="पक्षकारों के नाम">
+<div class="grid"><label>Document Type<input id="editWorkType"></label><label>Document No<input id="editDocumentName"></label><label>Sub Registrar Office<input id="editSubOffice"></label><label>आवेदन तारीख<input id="editApplicationDate" type="date"></label><label>Registration Date<input id="editRegistrationDate" type="date"></label><label>दस्तावेज की स्थिति<select id="editCaseStatus"><option value="Present at SRO (Sub-Registrar Office)">SRO में प्रस्तुत</option><option value="Registered – Signature Pending">हस्ताक्षर लंबित</option><option value="Registration & Signature Completed">हस्ताक्षर एवं पंजीकरण पूर्ण</option><option value="Document Available at Office / Ready for Collection">कार्यालय में उपलब्ध</option><option value="Document Delivered">ग्राहक को सुपुर्द</option></select></label><label>Registration Number<input id="editRegistrationNumber"></label></div>
+<label>अन्य विवरण / Notes</label><textarea id="editCaseNotes"></textarea><h4>फीस का हिसाब (₹)</h4><div class="grid"><label>Duty Fee<input id="editDutyFee" type="number" min="0" step="0.01"></label><label>Office Fee<input id="editOfficeFee" type="number" min="0" step="0.01"></label><label>Other Charges<input id="editOtherFee" type="number" min="0" step="0.01"></label></div>
+<h4>Delivery Details</h4><div class="grid"><label>प्राप्तकर्ता का नाम<input id="editDeliveryName"></label><label>प्राप्तकर्ता मोबाइल<input id="editDeliveryMobile"></label><label>Delivery Date<input id="editDeliveryDate" type="date"></label></div><label>Delivery Notes</label><textarea id="editDeliveryNotes"></textarea>
+<div class="row"><button id="saveFullCaseBtn">सभी विवरण अपडेट करें</button><button class="secondary" id="cancelFullCaseBtn">रद्द करें</button></div></div>
+</section>
+<section id="casesTab" class="tabPanel hidden">
+<div class="card"><h3>नया केस / कार्य दर्ज करें</h3>
+<label>ग्राहक चुनें</label><select id="caseCustomer"><option value="">पहले ग्राहक जोड़ें</option></select>
+<input id="workType" class="hidden" aria-hidden="true"><label>पक्षकार का नाम</label><input id="partyNames" placeholder="एक से अधिक नाम हों तो कॉमा लगाकर लिखें">
+<div class="grid">
+<input id="documentType" placeholder="Document Type / दस्तावेज का प्रकार">
+<input id="subOffice" placeholder="Sub Registrar Office">
+<label for="caseStatus">Document Status / दस्तावेज की स्थिति</label>
+<select id="caseStatus">
+<option value="Present at SRO (Sub-Registrar Office)">Present at SRO (Sub-Registrar Office) / SRO में प्रस्तुत</option>
+<option value="Registered – Signature Pending">Registered – Signature Pending / हस्ताक्षर लंबित</option>
+<option value="Registration & Signature Completed">Registration & Signature Completed / हस्ताक्षर एवं पंजीकरण पूर्ण</option>
+<option value="Document Available at Office / Ready for Collection">Document Available at Office / Ready for Collection / कार्यालय में उपलब्ध</option>
+<option value="Document Delivered">Document Delivered / ग्राहक को सुपुर्द</option>
+</select>
+<input id="applicationDate" type="date" aria-label="Date / आवेदन तारीख">
+<input id="documentName" placeholder="Document No. / दस्तावेज नंबर">
+<input id="registrationDate" type="date" aria-label="Registration Date">
+<input id="registrationNumber" placeholder="Registration No. / रजिस्ट्रेशन नंबर" disabled>
+<small id="registrationHint" class="muted">Status Registered - Signature Pending या उसके बाद होने पर ही Registration Number भरें।</small>
+
+</div>
+<label>Other Details / अन्य विवरण</label><textarea id="caseNotes" placeholder="अन्य जरूरी जानकारी लिखें"></textarea>
+<h3>फीस (₹)</h3><div class="grid"><input id="dutyFee" type="number" min="0" step="0.01" placeholder="Duty Fee"><input id="officeFee" type="number" min="0" step="0.01" placeholder="Office Fee"><input id="otherFee" type="number" min="0" step="0.01" placeholder="Other Charges"></div>
+
+<button id="addCaseBtn">केस सेव करें</button></div>
+<div class="card hidden" id="caseListCard"><h3>केस सूची / Pending Work</h3><div id="caseList">ग्राहक चुनने पर उस ग्राहक के केस यहाँ दिखाई देंगे।</div></div>
+
+</section>
+<section id="paymentsTab" class="tabPanel hidden"><div class="card"><h3>भुगतान दर्ज करें</h3><p class="muted small">हर भुगतान अलग रिकॉर्ड के रूप में जुड़ेगा; पुराना भुगतान overwrite नहीं होगा।</p>
+<select id="paymentCase"><option value="">केस चुनें</option></select><div id="paymentHistory" class="small muted">केस चुनने पर भुगतान इतिहास दिखेगा।</div><div class="grid"><input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="राशि ₹"><input id="paymentDate" type="date"><select id="paymentMethod"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Other</option></select><select id="paymentStatus"><option>प्राप्त</option><option>लंबित</option></select></div><textarea id="paymentNotes" placeholder="भुगतान संबंधी नोट्स"></textarea><button id="addPaymentBtn">भुगतान सेव करें</button></div>
+</section>
+<section id="tokenRequestsTab" class="tabPanel hidden"><div class="card"><h3>ग्राहक Token Requests / Pending Requests</h3><p class="small muted">ग्राहक द्वारा भेजी गई requests यहाँ दिखेंगी। Admin 6 अंकों का Token जारी करेगा।</p><button id="refreshTokenRequestsBtn" class="secondary">Refresh Requests</button><div id="tokenRequestsList">Requests लोड नहीं हुई हैं।</div></div></section>
+<section id="documentsTab" class="tabPanel hidden"><div class="card"><h3>निजी दस्तावेज अपलोड करें</h3><p class="muted small">फाइलें private bucket <b>customer-documents</b> में रहेंगी। Public URL नहीं बनाया जाएगा।</p>
+<select id="documentCase"><option value="">केस चुनें</option></select><div id="documentList" class="small muted">केस चुनने पर दस्तावेज सूची दिखेगी।</div><input id="documentTitle" placeholder="दस्तावेज का नाम"><input id="documentFile" type="file"><button id="uploadDocumentBtn">Private Storage में Upload करें</button></div>
+</section>
+</section>
+<p id="message" role="status"></p>
+</main>
+<script>
+const SUPABASE_URL="https://cmpqknmyvsynoivbgvzd.supabase.co";
+const SUPABASE_KEY="sb_publishable_hR-kKWz-Zt9kkrlWd8C8dQ_Ay9oL3Bi";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let factorId=null,challengeId=null,customers=[],cases=[];
+const $=id=>document.getElementById(id);
+const msg=t=>{$("message").textContent=t;};
+const val=id=>$(id).value.trim();
+const num=id=>Number($(id).value||0);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function today(){return new Date().toISOString().slice(0,10)}
+function statusLabel(s){return ({ "Present at SRO (Sub-Registrar Office)":"Present at SRO (Sub-Registrar Office)","Registered – Signature Pending":"Registered – Signature Pending","Registration & Signature Completed":"Registration & Signature Completed","Document Available at Office / Ready for Collection":"Document Available at Office / Ready for Collection","Document Delivered":"Document Delivered"})[s]||s;}
+let english=false;
+const hiEn={"सुरक्षित Admin Dashboard":"Secure Admin Dashboard","Admin Login":"Admin Login","Google Authenticator Verification":"Google Authenticator Verification","अपने Authenticator ऐप का 6 अंकों का कोड डालें।":"Enter the 6-digit code from your Authenticator app.","Admin Dashboard":"Admin Dashboard","केवल MFA सत्यापन के बाद उपलब्ध":"Available only after MFA verification","Refresh":"Refresh","Logout":"Logout","ग्राहक":"Customers","केस / कार्य":"Cases / Work","भुगतान":"Payments","दस्तावेज":"Documents","नया ग्राहक जोड़ें":"Add New Customer","ग्राहक सूची":"Customer List","नया केस / कार्य दर्ज करें":"Create New Case / Work","ग्राहक चुनें":"Select Customer","पहले ग्राहक जोड़ें":"Add a customer first","पक्षकार का नाम":"Party Name","कार्य संबंधी नोट्स":"Other Details","फीस (₹)":"Fees (₹)","डिलीवरी विवरण (यदि पहले से डिलीवरी हो चुकी है)":"Delivery Details (if already delivered)","केस सेव करें":"Save Case","केस सूची":"Case List","भुगतान दर्ज करें":"Record Payment","हर भुगतान अलग रिकॉर्ड के रूप में जुड़ेगा; पुराना भुगतान overwrite नहीं होगा।":"Each payment is saved separately; previous payments are not overwritten.","भुगतान सेव करें":"Save Payment","भुगतान रिकॉर्ड":"Payment Records","निजी दस्तावेज अपलोड करें":"Upload Private Document","फाइलें private bucket":"Files are stored in private bucket","Private Storage में Upload करें":"Upload to Private Storage","दस्तावेज सूची":"Document List","ग्राहक जोड़ें":"Add Customer","ग्राहक अपडेट करें":"Update Customer","बंद करें":"Close","इस ग्राहक के केस / कार्य":"Customer Cases / Work","स्थिति बदलें":"Change Status","स्थिति अपडेट करें":"Update Status","केस विवरण अपडेट करें":"Update Case Details","कोई ग्राहक नहीं मिला।":"No customer found.","कोई केस नहीं मिला।":"No cases found."};
+Object.assign(hiEn,{"मुख्य Dashboard":"Main Dashboard","मुख्य Dashboard / Office Overview":"Main Dashboard / Office Overview","ग्राहक, कार्य, भुगतान और दस्तावेजों का सारांश":"Summary of clients, work, payments and documents","डेटा Refresh करें":"Refresh Data","कुल ग्राहक":"Total Clients","कुल केस / कार्य":"Total Cases / Work","चल रहे / Pending कार्य":"Ongoing / Pending Work","डिलीवरी बाकी दस्तावेज":"Undelivered Documents","कुल फीस":"Total Fees","कुल प्राप्त भुगतान":"Total Payments Received","कुल बाकी भुगतान":"Total Outstanding","टोकन अनुरोध (Pending)":"Pending Token Requests","काम की स्थिति":"Work Status","बाकी भुगतान वाले ग्राहक / केस":"Clients / Cases with Outstanding Balance","भुगतान खोलें":"Open Payments","सभी केस देखें":"View All Cases","केस सूची खोलें":"Open Case List","हाल के ग्राहक":"Recent Clients","ग्राहक सूची खोलें":"Open Client List","कोई बाकी भुगतान दर्ज नहीं है।":"No outstanding payments recorded.","सभी दर्ज केस Delivered हैं।":"All recorded cases are delivered.","अभी कोई ग्राहक नहीं है।":"No clients added yet.","दस्तावेज की स्थिति":"Document Status","Status Registered - Signature Pending या उसके बाद होने पर ही Registration Number भरें।":"Enter the registration number from Registered - Signature Pending status onward.","अब Registration Number दर्ज कर सकते हैं।":"You can enter the Registration Number now.","Customer Portal":"Customer Portal","दस्तावेज की स्थिति":"Document Status","दस्तावेज की स्थिति":"Document Status","Status Registered - Signature Pending या उसके बाद होने पर ही Registration Number भरें।":"Enter the registration number from Registered - Signature Pending status onward.","अब Registration Number दर्ज कर सकते हैं।":"You can enter the Registration Number now.","दस्तावेज की तारीख":"Document Date","रजिस्ट्रेशन नंबर":"Registration Number","केस चुनें":"Select Case","ग्राहक सुविधा केंद्र":"Customer Portal","अपने दस्तावेज खोजें":"Search Your Documents","दस्तावेज खोजें":"Search Documents","ग्राहक के सभी केस और भुगतान लोड हो रहे हैं...":"Loading all client cases and payments...","दस्तावेज देखने के लिए केस चुनें।":"Select a case to view documents."});
+const enHi=Object.fromEntries(Object.entries(hiEn).map(([a,b])=>[b,a]));
+const placeholderMap={"ग्राहक का पूरा नाम":"Customer Full Name","मोबाइल नंबर":"Mobile Number","नाम या मोबाइल से खोजें":"Search by name or mobile","एक से अधिक नाम हों तो कॉमा लगाकर लिखें":"For multiple names, separate with commas","कार्य का प्रकार (जैसे विक्रय पत्र)":"Document Type","Sub Registrar Office":"Sub Registrar Office","Document Type / दस्तावेज का प्रकार":"Document Type","Document No. / दस्तावेज नंबर":"Document Name","Registration No. / रजिस्ट्रेशन नंबर":"Registration No.","अन्य जरूरी जानकारी लिखें":"Enter other details","रजिस्ट्रेशन नंबर":"Registration Number","कार्य संबंधी नोट्स":"Other Details","भुगतान संबंधी नोट्स":"Payment Notes","दस्तावेज का नाम":"Document No.","दस्तावेज का नाम":"Document No."};
+function translatePage(){const map=english?hiEn:enHi;document.querySelectorAll("h1,h2,h3,p,label,button,option,span").forEach(el=>{if(el.children.length===0){const t=el.textContent.trim();if(map[t])el.textContent=map[t];}});document.querySelectorAll("input,textarea").forEach(el=>{const t=el.placeholder;if(english&&placeholderMap[t])el.placeholder=placeholderMap[t];else if(!english){const rev=Object.fromEntries(Object.entries(placeholderMap).map(([a,b])=>[b,a]));if(rev[t])el.placeholder=rev[t];}});$("langToggle").textContent=english?"हिन्दी":"English";}
+$("langToggle").onclick=()=>{english=!english;translatePage();};
+$("paymentDate").value=today();
+$("loginBtn").onclick=login;$("verifyBtn").onclick=verifyMFA;$("logoutBtn").onclick=logout;
+async function login(){msg("Login हो रहा है...");const {error}=await db.auth.signInWithPassword({email:val("email"),password:$("password").value});if(error){msg("Login Error: "+error.message);return;}await startMFA();}
+async function startMFA(){const {data,error}=await db.auth.mfa.listFactors();if(error){msg(error.message);return;}const f=data.totp||[];if(!f.length){msg("Admin खाते में TOTP factor नहीं मिला।");return;}factorId=f[0].id;const r=await db.auth.mfa.challenge({factorId});if(r.error){msg(r.error.message);return;}challengeId=r.data.id;$("loginBox").classList.add("hidden");$("mfaBox").classList.remove("hidden");msg("Authenticator code दर्ज करें।");}
+async function verifyMFA(){const code=val("totp");if(!/^\d{6}$/.test(code)){msg("6 अंकों का सही कोड डालें।");return;}const {error}=await db.auth.mfa.verify({factorId,challengeId,code});if(error){msg("Verification Error: "+error.message);return;}const {data}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(data.currentLevel!=="aal2"){msg("MFA पूरा नहीं हुआ।");return;}$("mfaBox").classList.add("hidden");$("dashboard").classList.remove("hidden");setTab("overviewTab");msg("Admin Login सफल।");await refreshAll();}
+async function logout(){await db.auth.signOut();location.reload();}
+function setTab(id){document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));}
+const registrationNumberAllowedStatuses=["Registered – Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
+function syncRegistrationInput(){
+ const done=registrationNumberAllowedStatuses.includes(val("caseStatus"));
+ $("registrationNumber").disabled=!done;
+ $("registrationHint").textContent=done?"अब Registration Number दर्ज कर सकते हैं।":"Status Registered - Signature Pending या उसके बाद होने पर ही Registration Number भरें।";
+ if(!done)$("registrationNumber").value="";
+}
+$("caseStatus").addEventListener("change",syncRegistrationInput);syncRegistrationInput();
+$("caseCustomer").addEventListener("change",()=>{const selectedId=$("caseCustomer").value; if(!selectedId){activeCustomerId=null;$("customerProfile").classList.add("hidden");$("profileCases").replaceChildren();$("caseEditor").classList.add("hidden");$("caseListCard").classList.add("hidden");$("caseList").textContent="ग्राहक चुनने पर उस ग्राहक के केस यहाँ दिखाई देंगे।";return;} activeCustomerId=selectedId;$("caseListCard").classList.remove("hidden");renderCases();});
+
+$("editCaseStatus").addEventListener("change",()=>{$("editRegistrationNumber").disabled=!registrationNumberAllowedStatuses.includes(val("editCaseStatus"));if($("editRegistrationNumber").disabled)$("editRegistrationNumber").value="";});
+
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$("refreshBtn").onclick=refreshAll;
+async function refreshAll(){await Promise.all([loadCustomers(),loadCases()]);renderOverview();}
+async function loadCustomers(){const box=$("customerList");box.textContent="लोड हो रहा है...";const {data,error}=await db.from("customers").select("id,full_name,mobile,created_at").order("created_at",{ascending:false});if(error){box.textContent="Error: "+error.message;return;}customers=data||[];renderCustomers();fillCustomerSelect();}
+function renderCustomers(){const q=val("customerSearch").toLowerCase();const list=customers.filter(c=>(c.full_name+" "+c.mobile).toLowerCase().includes(q));$("customerList").innerHTML=list.length?list.map(c=>{const own=cases.filter(x=>x.customer_id===c.id);const due=own.reduce((sum,x)=>sum+Math.max(0,Number(x.duty_fee||0)+Number(x.office_fee||0)+Number(x.other_fee||0)-Number(x._paid||0)),0);return `<div class="item"><button class="client-name" data-open-customer="${c.id}">${esc(c.full_name)}</button><div class="small muted">मोबाइल: ${esc(c.mobile)} · ${own.length} केस · कुल बाकी: <b class="due-amount">₹${due.toFixed(2)}</b></div></div>`}).join(""):"कोई ग्राहक नहीं मिला।";document.querySelectorAll("[data-open-customer]").forEach(b=>b.onclick=()=>openCustomer(b.dataset.openCustomer));}
+let activeCustomerId=null;
+async function openCustomer(id){const c=customers.find(x=>x.id===id);if(!c)return;activeCustomerId=id;$("profileName").value=c.full_name||"";$("profileMobile").value=c.mobile||"";$("customerProfile").classList.remove("hidden");$("profileCases").textContent="ग्राहक के सभी केस और भुगतान लोड हो रहे हैं...";const own=cases.filter(x=>x.customer_id===id);const customerDue=own.reduce((sum,z)=>sum+Math.max(0,Number(z.duty_fee||0)+Number(z.office_fee||0)+Number(z.other_fee||0)-Number(z._paid||0)),0);let html=`<div class="detail-grid"><div class="detail-cell"><b>ग्राहक का नाम</b>${esc(c.full_name||"—")}</div><div class="detail-cell"><b>मोबाइल नंबर</b>${esc(c.mobile||"—")}</div><div class="detail-cell"><b>ग्राहक बनने की तारीख</b>${esc(c.created_at?new Date(c.created_at).toLocaleDateString("en-IN"):"—")}</div><div class="detail-cell"><b>कुल केस</b>${own.length}</div><div class="detail-cell"><b>सभी केस की कुल बाकी राशि</b><strong class="due-amount">₹${customerDue.toFixed(2)}</strong></div></div>`;if(!own.length){$("profileCases").innerHTML=html+"इस ग्राहक का कोई केस दर्ज नहीं है।";}else{for(const x of own){const total=Number(x.duty_fee||0)+Number(x.office_fee||0)+Number(x.other_fee||0);const [pr,pa,dr]=await Promise.all([db.from("case_parties").select("full_name,party_type,father_husband_name,mobile,address").eq("case_id",x.id),db.from("payments").select("amount,status,payment_date,payment_method,notes").eq("case_id",x.id).order("payment_date",{ascending:false}),db.from("documents").select("id,title,status,storage_path,access_revoked,created_at").eq("case_id",x.id).order("created_at",{ascending:false})]);if(pr.error)console.warn(pr.error);if(pa.error)console.warn(pa.error);const payments=pa.data||[];const docs=dr.data||[];const paid=payments.filter(p=>p.status==="प्राप्त").reduce((a,p)=>a+Number(p.amount||0),0);const parties=(pr.data||[]).map(p=>`${esc(p.full_name)}${p.father_husband_name?` (${esc(p.father_husband_name)})`:""}`).join(", ")||x._partyNames||"—";html+=`<div class="item"><h3>${esc(x.document_name||x.work_type||"केस")}</h3><span class="status">${esc(statusLabel(x.status))}</span><div class="compact-actions"><select data-profile-status="${x.id}">${["Present at SRO (Sub-Registrar Office)","Registered – Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"].map(st=>`<option value="${st}" ${st===x.status?"selected":""}>${esc(statusLabel(st))}</option>`).join("")}</select><button class="secondary" data-profile-save-status="${x.id}">स्थिति अपडेट करें</button></div><div class="detail-grid" data-registration-fields="${x.id}" style="${registrationNumberAllowedStatuses.includes(x.status)&&x.status!=="Document Delivered"?"":"display:none;"}"><label>Registration Date<input type="date" data-profile-registration-date="${x.id}" value="${esc(x.registration_date||"")}"></label><label>Registration Number<input type="text" data-profile-registration-number="${x.id}" value="${esc(x.registration_number||"")}" placeholder="Registration Number"></label></div><div class="detail-grid"><div class="detail-cell"><b>पक्षकार</b>${parties}</div><div class="detail-cell"><b>Document Type</b>${esc(x.work_type||"—")}</div><div class="detail-cell"><b>Document No.</b>${esc(x.document_name||"—")}</div><div class="detail-cell"><b>Sub Registrar Office</b>${esc(x.sub_registrar_office||"—")}</div><div class="detail-cell"><b>आवेदन / Date</b>${esc(x.application_date||"—")}</div><div class="detail-cell"><b>Registration Date</b>${esc(x.registration_date||"—")}</div><div class="detail-cell"><b>Registration No.</b>${esc(x.registration_number||"—")}</div><div class="detail-cell"><b>Other Details</b>${esc(x.notes||"—")}</div><div class="detail-cell"><b>Delivery Recipient</b>${esc(x.delivery_recipient_name||"—")} · ${esc(x.delivery_recipient_mobile||"")}</div><div class="detail-cell"><b>Delivery Date / Notes</b>${esc(x.delivery_date||"—")} · ${esc(x.delivery_notes||"")}</div></div><h4>फीस का हिसाब</h4><div class="detail-grid"><div class="detail-cell"><b>Duty Fee</b>₹${Number(x.duty_fee||0).toFixed(2)}</div><div class="detail-cell"><b>Office Fee</b>₹${Number(x.office_fee||0).toFixed(2)}</div><div class="detail-cell"><b>Other Charges</b>₹${Number(x.other_fee||0).toFixed(2)}</div><div class="detail-cell"><b>कुल फीस</b>₹${total.toFixed(2)}</div><div class="detail-cell"><b>कुल जमा</b>₹${paid.toFixed(2)}</div><div class="detail-cell"><b>बाकी राशि</b><strong class="due-amount">₹${Math.max(0,total-paid).toFixed(2)}</strong></div></div><h4>भुगतान इतिहास</h4>${payments.length?payments.map(p=>`<div class="small item">₹${Number(p.amount).toFixed(2)} · ${esc(p.status)} · ${esc(p.payment_date||"—")} · ${esc(p.payment_method||"—")} ${esc(p.notes||"")}</div>`).join(""):"अभी कोई भुगतान दर्ज नहीं है।"}<h4>अपलोड किए गए दस्तावेज</h4>${docs.length?docs.map(d=>`<div class="small item">${esc(d.title)} · ${esc(d.status)} ${d.access_revoked?"(Access revoked)":""}</div>`).join(""):"अभी कोई दस्तावेज अपलोड नहीं है।"}<div class="compact-actions"><button class="secondary" data-customer-edit-case="${x.id}">इस केस को अपडेट करें</button><button class="danger" data-delete-case="${x.id}">यह केस Delete करें</button></div></div>`;}$("profileCases").innerHTML=html;document.querySelectorAll("[data-customer-edit-case]").forEach(b=>b.onclick=()=>editCase(b.dataset.customerEditCase));document.querySelectorAll("[data-profile-status]").forEach(sel=>sel.onchange=()=>{const id=sel.dataset.profileStatus,wrap=document.querySelector(`[data-registration-fields="${id}"]`);if(wrap)wrap.style.display=registrationNumberAllowedStatuses.includes(sel.value)&&sel.value!=="Document Delivered"?"grid":"none";});document.querySelectorAll("[data-profile-save-status]").forEach(b=>b.onclick=()=>updateStatus(b.dataset.profileSaveStatus,true));document.querySelectorAll("[data-delete-case]").forEach(b=>b.onclick=()=>deleteCase(b.dataset.deleteCase));}$("customerProfile").scrollIntoView({behavior:"smooth",block:"start"});}
+$("saveCustomerBtn").onclick=async()=>{if(!activeCustomerId)return;const full_name=val("profileName"),mobile=val("profileMobile");if(!full_name||!mobile){msg("नाम और मोबाइल नंबर जरूरी हैं।");return;}const {error}=await db.from("customers").update({full_name,mobile}).eq("id",activeCustomerId);if(error){msg("ग्राहक अपडेट नहीं हुआ: "+error.message);return;}msg("ग्राहक विवरण अपडेट हो गया।");await loadCustomers();};
+$("closeProfileBtn").onclick=()=>{activeCustomerId=null;$("customerProfile").classList.add("hidden");$("profileCases").replaceChildren();$("profileName").value="";$("profileMobile").value="";$("caseEditor").classList.add("hidden");};
+async function removeCaseRecords(caseId){
+ const {data:docs,error:de}=await db.from("documents").select("id,storage_path").eq("case_id",caseId);if(de)throw new Error(de.message);
+ const paths=(docs||[]).map(d=>d.storage_path).filter(Boolean);if(paths.length){const rm=await db.storage.from("customer-documents").remove(paths);if(rm.error)throw new Error("Storage files delete नहीं हुईं: "+rm.error.message);}
+ const steps=[];if((docs||[]).length)steps.push(db.from("document_access_grants").delete().in("document_id",docs.map(d=>d.id)));steps.push(db.from("documents").delete().eq("case_id",caseId),db.from("payments").delete().eq("case_id",caseId),db.from("case_parties").delete().eq("case_id",caseId),db.from("case_properties").delete().eq("case_id",caseId),db.from("case_customer_access").delete().eq("case_id",caseId));
+ for(const req of steps){const r=await req;if(r.error)throw new Error(r.error.message);}
+ const last=await db.from("work_cases").delete().eq("id",caseId);if(last.error)throw new Error(last.error.message);
+}
+async function deleteCase(id){if(!confirm("क्या आप यह केस, इसके भुगतान, पक्षकार और अपलोड दस्तावेज हमेशा के लिए Delete करना चाहते हैं? यह वापस नहीं आएगा।"))return;try{await removeCaseRecords(id);msg("केस और उससे जुड़े रिकॉर्ड Delete हो गए।");await loadCases();if(activeCustomerId)await openCustomer(activeCustomerId);}catch(e){msg("केस पूरी तरह Delete नहीं हुआ: "+e.message);}}
+$("deleteCustomerBtn").onclick=async()=>{if(!activeCustomerId)return;const c=customers.find(x=>x.id===activeCustomerId);if(!confirm(`${c?.full_name||"इस ग्राहक"} और उसके सभी केस, भुगतान व दस्तावेज हमेशा के लिए Delete होंगे। क्या जारी रखें?`))return;try{const ids=cases.filter(x=>x.customer_id===activeCustomerId).map(x=>x.id);for(const id of ids)await removeCaseRecords(id);const grants=await db.from("document_access_grants").delete().eq("customer_id",activeCustomerId);if(grants.error)throw new Error(grants.error.message);const access=await db.from("case_customer_access").delete().eq("customer_id",activeCustomerId);if(access.error)throw new Error(access.error.message);const del=await db.from("customers").delete().eq("id",activeCustomerId);if(del.error)throw new Error(del.error.message);activeCustomerId=null;$("customerProfile").classList.add("hidden");msg("ग्राहक और उससे जुड़े सभी रिकॉर्ड Delete हो गए।");await refreshAll();}catch(e){msg("ग्राहक Delete पूरा नहीं हुआ: "+e.message);}};
+$("customerSearch").oninput=renderCustomers;
+function fillCustomerSelect(){$("caseCustomer").innerHTML='<option value="">ग्राहक चुनें</option>'+customers.map(c=>`<option value="${c.id}">${esc(c.full_name)} — ${esc(c.mobile)}</option>`).join("");}
+$("addCustomerBtn").onclick=async()=>{const full_name=val("customerName"),mobile=val("customerMobile");if(!full_name||!mobile){msg("ग्राहक का नाम और मोबाइल भरें।");return;}const {error}=await db.from("customers").insert({full_name,mobile});if(error){msg("ग्राहक सेव नहीं हुआ: "+error.message);return;}$("customerName").value=$("customerMobile").value="";msg("ग्राहक सफलतापूर्वक जुड़ गया।");await loadCustomers();};
+async function loadCases(){const {data,error}=await db.from("work_cases").select("id,customer_id,work_type,document_name,status,notes,created_at,duty_fee,office_fee,other_fee,registration_number,registration_date,sub_registrar_office,book_volume_number,application_date,delivery_recipient_name,delivery_recipient_mobile,delivery_date,delivery_notes,customers(full_name,mobile)").order("created_at",{ascending:false});if(error){msg("केस लोड नहीं हुए: "+error.message);return;}cases=data||[];
+for(const c of cases){const [r,pay]=await Promise.all([db.from("case_parties").select("full_name").eq("case_id",c.id),db.from("payments").select("amount,status").eq("case_id",c.id)]);c._partyNames=(r.data||[]).map(x=>x.full_name).join(", ");c._paid=(pay.data||[]).filter(p=>p.status==="प्राप्त").reduce((sum,p)=>sum+Number(p.amount||0),0);}
+renderCases();fillCaseSelects();if($("customerList"))renderCustomers();renderOverview();}
+function moneyINR(n){return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});}
+async function renderOverview(){
+ if(!$("ovCustomers")) return;
+ const totalFees=cases.reduce((a,c)=>a+Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0),0);
+ const paid=cases.reduce((a,c)=>a+Number(c._paid||0),0);
+ const dueCases=cases.map(c=>({...c,_total:Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0),_due:Math.max(0,Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0)-Number(c._paid||0))})).filter(c=>c._due>0).sort((a,b)=>b._due-a._due);
+ const undelivered=cases.filter(c=>c.status!=="Document Delivered");
+ const pending=cases.filter(c=>c.status!=="Document Delivered"&&c.status!=="Document Available at Office / Ready for Collection");
+ $("ovCustomers").textContent=customers.length;$("ovCases").textContent=cases.length;$("ovPendingCases").textContent=pending.length;$("ovUndelivered").textContent=undelivered.length;
+ $("ovTotalFees").textContent=moneyINR(totalFees);$("ovPaid").textContent=moneyINR(paid);$("ovDue").textContent=moneyINR(Math.max(0,totalFees-paid));
+ const tokenCount=await db.from("document_access_requests").select("id",{count:"exact",head:true}).eq("status","pending");$("ovTokenRequests").textContent=tokenCount.error?"—":String(tokenCount.count||0);
+ const statusNames=["Present at SRO (Sub-Registrar Office)","Registered – Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
+ $("ovStatusSummary").innerHTML=statusNames.map(st=>`<div class="item"><span>${esc(statusLabel(st))}</span><b style="float:right">${cases.filter(c=>c.status===st).length}</b></div>`).join("");
+ $("ovDueList").innerHTML=dueCases.length?dueCases.slice(0,6).map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")}</b><div>${esc(c.document_name||c.work_type||"केस")} · <strong style="color:#b91c1c">${moneyINR(c._due)}</strong></div></div>`).join(""):'कोई बाकी भुगतान दर्ज नहीं है।';
+ $("ovDeliveryList").innerHTML=undelivered.length?undelivered.slice(0,6).map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")}</b><div>${esc(c.document_name||c.work_type||"दस्तावेज")} · ${esc(statusLabel(c.status||"—"))}</div></div>`).join(""):'सभी दर्ज केस Delivered हैं।';
+ $("ovRecentCustomers").innerHTML=customers.length?customers.slice(0,6).map(c=>`<div class="item"><b>${esc(c.full_name)}</b><div>${esc(c.mobile||"")}</div></div>`).join(""):'अभी कोई ग्राहक नहीं है।';
+}
+function renderCases(){
+ const box=$("caseList"); if(!box)return;
+ const selectedCustomerId=val("caseCustomer");
+ const list=selectedCustomerId?cases.filter(c=>c.customer_id===selectedCustomerId):[];
+ if(!selectedCustomerId){$("caseListCard").classList.add("hidden");box.textContent="ग्राहक चुनने पर उस ग्राहक के केस यहाँ दिखाई देंगे।";return;}
+ $("caseListCard").classList.remove("hidden");
+ if(!list.length){box.textContent="इस ग्राहक का अभी कोई केस दर्ज नहीं है।";return;}
+ const statusOptions=["Present at SRO (Sub-Registrar Office)","Registered – Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
+ box.innerHTML=list.map(c=>{const total=Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0),paid=Number(c._paid||0),due=Math.max(0,total-paid),showReg=registrationNumberAllowedStatuses.includes(c.status)&&c.status!=="Document Delivered";return `<div class="item"><strong>${esc(c.document_name||c.work_type||"केस")}</strong><div class="small muted">ग्राहक: ${esc(c.customers?.full_name||"—")} · मोबाइल: ${esc(c.customers?.mobile||"—")}</div><div class="detail-grid"><div class="detail-cell"><b>पक्षकार</b>${esc(c._partyNames||"—")}</div><div class="detail-cell"><b>स्थिति</b><select data-status="${c.id}">${statusOptions.map(st=>`<option value="${st}" ${st===c.status?"selected":""}>${esc(st)}</option>`).join("")}</select></div></div><div class="detail-grid" data-case-registration-fields="${c.id}" style="${showReg?"":"display:none;"}"><label>Registration Date<input type="date" data-case-registration-date="${c.id}" value="${esc(c.registration_date||"")}"></label><label>Registration Number<input type="text" data-case-registration-number="${c.id}" value="${esc(c.registration_number||"")}" placeholder="Registration Number"></label></div><div class="case-money"><span>कुल फीस: <b>₹${total.toFixed(2)}</b></span><span>जमा: <b>₹${paid.toFixed(2)}</b></span><span>बाकी: <b class="due-amount">₹${due.toFixed(2)}</b></span></div><div class="compact-actions"><button class="secondary" data-save-status="${c.id}">स्थिति अपडेट करें</button><button class="secondary" data-edit-case="${c.id}">विवरण अपडेट करें</button><button class="receipt-btn" data-receipt="${c.id}">Download Receipt PDF</button><button class="danger" data-delete-case="${c.id}">Delete</button></div></div>`;}).join("");
+ box.querySelectorAll("[data-status]").forEach(sel=>sel.onchange=()=>{const wrap=box.querySelector(`[data-case-registration-fields="${sel.dataset.status}"]`);if(wrap)wrap.style.display=registrationNumberAllowedStatuses.includes(sel.value)&&sel.value!=="Document Delivered"?"grid":"none";});
+ box.querySelectorAll("[data-save-status]").forEach(b=>b.onclick=()=>updateStatus(b.dataset.saveStatus));
+ box.querySelectorAll("[data-edit-case]").forEach(b=>b.onclick=()=>{setTab("customersTab");editCase(b.dataset.editCase);});
+ box.querySelectorAll("[data-delete-case]").forEach(b=>b.onclick=()=>deleteCase(b.dataset.deleteCase));
+ box.querySelectorAll("[data-receipt]").forEach(b=>b.onclick=()=>generateCustomerReceipt(b.dataset.receipt));
+}
+
+async function generateCustomerReceipt(caseId){
+ const c=cases.find(x=>x.id===caseId);if(!c){msg("Case details not found.");return;}
+ const customer=customers.find(x=>x.id===c.customer_id)||c.customers||{};
+ const [partyRes,payRes]=await Promise.all([
+  db.from("case_parties").select("full_name,mobile,party_type").eq("case_id",caseId),
+  db.from("payments").select("amount,status").eq("case_id",caseId)
+ ]);
+ if(partyRes.error){msg("Could not load party details: "+partyRes.error.message);return;}
+ if(payRes.error){msg("Could not load payment details: "+payRes.error.message);return;}
+ const parties=partyRes.data||[];const payments=payRes.data||[];
+ const total=Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0);
+ const received=payments.filter(x=>x.status==="प्राप्त").reduce((a,x)=>a+Number(x.amount||0),0);
+ const due=Math.max(0,total-received);
+ const first=parties[0]||{};const second=parties[1]||{};
+ const receiptNo="SAA-"+new Date(c.created_at||Date.now()).toISOString().slice(0,10).replaceAll("-","")+"-"+String(caseId).replaceAll("-","").slice(0,6).toUpperCase();
+ const fmtDate=v=>{if(!v)return "—";const d=new Date(v+ (String(v).length===10?"T00:00:00":""));return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("en-IN");};
+ const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const safe=v=>esc(v||"—");
+ const w=window.open("","_blank","width=1100,height=760");if(!w){msg("Please allow pop-ups to create the receipt PDF.");return;}
+ w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer Receipt - ${receiptNo}</title><style>
+ @page{size:A5 landscape;margin:0}*{box-sizing:border-box}body{margin:0;background:#e9eef4;color:#172b3a;font-family:Arial,sans-serif}.sheet{width:210mm;height:148mm;margin:12px auto;padding:7mm;position:relative;background:linear-gradient(145deg,#fff 0%,#f7fbff 55%,#e8f0f7 100%);box-shadow:0 12px 32px #0f274455;border:1px solid #d5e0e9;overflow:hidden}.sheet:before{content:"";position:absolute;inset:3mm;border:1px solid #c69b45;pointer-events:none}.head{position:relative;display:grid;grid-template-columns:1fr 25mm 1fr;gap:5mm;align-items:center;background:linear-gradient(135deg,#124d68,#1d718d);color:white;padding:5mm 6mm;border-radius:3mm;box-shadow:0 4px 10px #102f4538}.names{font-size:15px;font-weight:800;line-height:1.45}.contact{font-size:9px;line-height:1.5;color:#e7f3f8}.office{text-align:right}.logo{width:23mm;height:23mm;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff 0%,#f7ecd0 65%,#d7b15b 100%);color:#173b56;font-size:29px;border:2px solid #d7b15b;box-shadow:inset 0 2px 5px #fff,0 3px 8px #092b44}.title{text-align:center;margin:4mm 0 2.5mm;color:#174d68;font-size:17px;letter-spacing:1.5px;font-weight:900;text-transform:uppercase;text-shadow:0 1px 0 #fff,0 2px 2px #8ba3b5}.meta{display:flex;justify-content:space-between;font-size:9px;margin-bottom:2mm;color:#38566a}.fields{display:grid;grid-template-columns:1fr 1fr;border:1px solid #9fb3c1;border-radius:2mm;overflow:hidden;background:#fff}.field{min-height:10mm;padding:2.3mm 3mm;border-bottom:1px solid #cbd7df;font-size:10px;display:flex;gap:2mm;align-items:flex-start}.field:nth-child(odd){border-right:1px solid #cbd7df}.field b{min-width:34mm;color:#244c63}.party{min-height:17mm}.due{background:linear-gradient(120deg,#fff8e7,#f7e7bd);font-size:13px;font-weight:900;color:#7a4c08}.signrow{display:flex;justify-content:flex-end;align-items:end;height:14mm;padding-right:5mm;font-size:10px;font-weight:800;color:#173b56}.signline{border-top:1px solid #526b7b;padding-top:2mm;width:38mm;text-align:center}.notes{background:#155c78;color:white;border-radius:2mm;padding:2.5mm 3mm;font-size:8.5px;line-height:1.45;box-shadow:0 3px 7px #0c304433}.notes b{font-size:9px}.foot{position:absolute;bottom:4mm;left:8mm;right:8mm;text-align:center;font-size:7px;color:#587184}@media print{body{background:white}.sheet{margin:0;box-shadow:none;border:0;width:210mm;height:148mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}.no-print{display:none!important}}
+ </style></head><body><div class="sheet"><div class="head"><div><div class="names">Advocate Jayant Kumawat</div><div class="contact">Mob. No. 7891561780, 7742459399<br>Email: Jay105532@gmail.com<br><span class="names" style="font-size:13px">Uday Meena</span><br>Mob. No. 9351026673<br>Email: Udaymeenarisanni@gmail.com</div></div><div class="logo">⚖</div><div class="office"><div class="names">Shiv Advocate &amp; Associates</div><div class="contact">Opposite Bharat Law College, Shekhawat Circle<br>Tehsil/SDM Office &amp; Anand Lok Road<br>Near Tatiyawas Toll Plaza<br>Rampura Dabri, Distt. Jaipur, Rajasthan<br>Pincode: 303704</div></div></div>
+ <div class="title">Customer Receipt</div><div class="meta"><span>Receipt No.: <b>${receiptNo}</b></span><span>Receipt Date: <b>${fmtDate(new Date().toISOString().slice(0,10))}</b></span></div>
+ <div class="fields"><div class="field"><b>Name</b><span>${safe(customer.full_name)}</span></div><div class="field"><b>Document No.</b><span>${safe(c.document_name)}</span></div><div class="field"><b>Date of Document</b><span>${fmtDate(c.application_date)}</span></div><div class="field"><b>Type of Document</b><span>${safe(c.work_type)}</span></div><div class="field party"><b>Name of First Party</b><span>${safe(first.full_name)}</span></div><div class="field party"><b>Name of Second Party</b><span>${safe(second.full_name)}</span></div><div class="field"><b>Party Mob No.</b><span>${safe(first.mobile||second.mobile||customer.mobile)}</span></div><div class="field due"><b>Due Amount</b><span>${money(due)}</span></div></div>
+ <div class="signrow"><div class="signline">Signature &amp; Seal</div></div>
+ <div class="notes"><b>Note :-</b> 1. दस्तावेज प्राप्ति हेतु उक्त रसीद को साथ लावे तथा बकाया सम्पूर्ण भुगतान जमा कराकर उक्त रसीद को जमा करवा दें तत्पश्चात दस्तावेज प्राप्त करें।<br>2. दस्तावेज लेने हेतु आने से पूर्व हमसे सम्पर्क कर पधारें ताकि आपको किसी प्रकार की असुविधा ना हो।</div>
+ <div class="foot">Shiv Advocate &amp; Associates · Thank you for your trust.</div></div><div class="no-print" style="text-align:center;padding:14px"><button onclick="window.print()" style="padding:12px 25px;background:#174d68;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer">Print / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+      console.warn("App install support could not be enabled:", err);
+    });
+  });
+}
+</script>
+</body></html>`);
+ w.document.close();
+}
+
+function fillCaseSelects(){const opts='<option value="">केस चुनें</option>'+cases.map(c=>`<option value="${c.id}">${esc(c.work_type)} — ${esc(c.customers?.full_name||"")}</option>`).join("");["paymentCase","documentCase"].forEach(id=>$(id).innerHTML=opts);}
+async function addCase(){const customer_id=val("caseCustomer"),work_type=val("documentType");if(!customer_id||!work_type){msg("ग्राहक और Document Type भरें।");return;}const payload={customer_id,work_type:val("documentType")||work_type,document_name:val("documentName")||null,status:val("caseStatus")||"Present at SRO (Sub-Registrar Office)",application_date:val("applicationDate")||null,registration_number:val("registrationNumber")||null,registration_date:val("registrationDate")||null,sub_registrar_office:val("subOffice")||null,notes:val("caseNotes")||null,duty_fee:num("dutyFee"),office_fee:num("officeFee"),other_fee:num("otherFee")};if(payload.registration_number && !registrationNumberAllowedStatuses.includes(payload.status)){msg("रजिस्ट्रेशन नंबर Registered - Signature Pending या उसके बाद की स्थिति में ही दर्ज करें।");return;}
+const {data:created,error}=await db.from("work_cases").insert(payload).select("id").single();if(error){msg("केस सेव नहीं हुआ: "+error.message);return;}
+const names=val("partyNames").split(",").map(x=>x.trim()).filter(Boolean);
+if(names.length){const rows=names.map(full_name=>({case_id:created.id,party_type:"पक्षकार",full_name}));const pr=await db.from("case_parties").insert(rows);if(pr.error){msg("केस सेव हुआ, लेकिन पक्षकार नाम सेव नहीं हुए: "+pr.error.message);return;}}
+msg("केस और पक्षकारों का विवरण सेव हुआ।");$("partyNames").value="";["partyNames","documentType","documentName","workType","applicationDate","registrationNumber","registrationDate","subOffice","caseNotes","dutyFee","officeFee","otherFee"].forEach(id=>$(id).value="");$("caseStatus").value="Present at SRO (Sub-Registrar Office)";syncRegistrationInput();await loadCases();}
+$("addCaseBtn").onclick=addCase;
+async function updateStatus(id,fromProfile=false){
+ const selector=fromProfile?`[data-profile-status="${id}"]`:`[data-status="${id}"]`;const el=document.querySelector(selector);if(!el)return;const status=el.value;
+ const c=cases.find(x=>x.id===id);
+ const stages=["Present at SRO (Sub-Registrar Office)","Registered – Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
+ const upd={status};
+ if(registrationNumberAllowedStatuses.includes(status)&&status!=="Document Delivered"){
+   const dateInput=fromProfile?document.querySelector(`[data-profile-registration-date="${id}"]`):document.querySelector(`[data-case-registration-date="${id}"]`);
+   const numberInput=fromProfile?document.querySelector(`[data-profile-registration-number="${id}"]`):document.querySelector(`[data-case-registration-number="${id}"]`);
+   upd.registration_date=dateInput?.value||null;
+   upd.registration_number=numberInput?.value.trim()||null;
+   if(!upd.registration_number){msg("इस स्थिति में Registration Number भरना जरूरी है।");return;}
+ }
+ if(status==="Document Delivered"){
+   const name=prompt("दस्तावेज किस व्यक्ति को दिया? प्राप्तकर्ता का पूरा नाम (जरूरी):",c.delivery_recipient_name||"");
+   if(!name||!name.trim()){msg("प्राप्तकर्ता का नाम जरूरी है। स्थिति नहीं बदली गई।");return;}
+   const mobile=prompt("प्राप्तकर्ता का मोबाइल नंबर (जरूरी):",c.delivery_recipient_mobile||"");
+   if(!mobile||!mobile.trim()){msg("प्राप्तकर्ता का मोबाइल नंबर जरूरी है। स्थिति नहीं बदली गई।");return;}
+   const date=prompt("डिलीवरी तारीख YYYY-MM-DD (जरूरी):",c.delivery_date||today());
+   if(!date||!/\d{4}-\d{2}-\d{2}/.test(date)){msg("सही डिलीवरी तारीख जरूरी है। स्थिति नहीं बदली गई।");return;}
+   const notes=prompt("डिलीवरी नोट्स (वैकल्पिक):",c.delivery_notes||"");
+   Object.assign(upd,{delivery_recipient_name:name.trim(),delivery_recipient_mobile:mobile.trim(),delivery_date:date,delivery_notes:notes||null});
+ }
+ const {error}=await db.from("work_cases").update(upd).eq("id",id);
+ if(error){msg("स्थिति अपडेट नहीं हुई: "+error.message);return;}
+ msg("स्थिति अपडेट हो गई।");await loadCases();if(activeCustomerId)await openCustomer(activeCustomerId);
+}
+async function editCase(id){
+ const c=cases.find(x=>x.id===id);if(!c){msg("यह केस सूची में नहीं मिला।");return;}
+ const {data:partyRows,error}=await db.from("case_parties").select("full_name").eq("case_id",id);
+ if(error){msg("पक्षकार विवरण लोड नहीं हुआ: "+error.message);return;}
+ $("editCaseId").value=id;
+ $("editPartyNames").value=(partyRows||[]).map(p=>p.full_name).join(", ");
+ $("editWorkType").value=c.work_type||"";
+ $("editDocumentName").value=c.document_name||"";
+ $("editSubOffice").value=c.sub_registrar_office||"";
+ $("editApplicationDate").value=c.application_date||"";
+ $("editRegistrationDate").value=c.registration_date||"";
+ $("editRegistrationNumber").value=c.registration_number||"";
+ $("editCaseStatus").value=c.status||"Present at SRO (Sub-Registrar Office)";
+ const editRegAllowed=registrationNumberAllowedStatuses.includes(val("editCaseStatus"))&&val("editCaseStatus")!=="Document Delivered";
+ $("editRegistrationNumber").disabled=!editRegAllowed;
+ $("editRegistrationDate").disabled=!editRegAllowed;
+ $("editCaseNotes").value=c.notes||"";
+ $("editDutyFee").value=c.duty_fee??0;
+ $("editOfficeFee").value=c.office_fee??0;
+ $("editOtherFee").value=c.other_fee??0;
+ $("editDeliveryName").value=c.delivery_recipient_name||"";
+ $("editDeliveryMobile").value=c.delivery_recipient_mobile||"";
+ $("editDeliveryDate").value=c.delivery_date||"";
+ $("editDeliveryNotes").value=c.delivery_notes||"";
+ $("caseEditor").classList.remove("hidden");$("caseEditor").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function saveFullCase(){
+ const id=val("editCaseId"),currentCase=cases.find(x=>x.id===id),status=currentCase?.status||"Present at SRO (Sub-Registrar Office)";
+ const payload={work_type:val("editWorkType"),document_name:val("editDocumentName")||null,sub_registrar_office:val("editSubOffice")||null,application_date:val("editApplicationDate")||null,registration_date:val("editRegistrationDate")||null,registration_number:val("editRegistrationNumber")||null,status:val("editCaseStatus")||status,notes:val("editCaseNotes")||null,duty_fee:num("editDutyFee"),office_fee:num("editOfficeFee"),other_fee:num("editOtherFee"),delivery_recipient_name:val("editDeliveryName")||null,delivery_recipient_mobile:val("editDeliveryMobile")||null,delivery_date:val("editDeliveryDate")||null,delivery_notes:val("editDeliveryNotes")||null};
+ if(!payload.work_type){msg("Document Type भरना जरूरी है।");return;}
+ if([payload.duty_fee,payload.office_fee,payload.other_fee].some(n=>n<0)){msg("फीस की राशि शून्य से कम नहीं हो सकती।");return;}
+ if(payload.status==="Document Delivered"||!registrationNumberAllowedStatuses.includes(payload.status)){payload.registration_date=null;payload.registration_number=null;}
+ if(payload.registration_number&&!registrationNumberAllowedStatuses.includes(payload.status)){msg("रजिस्ट्रेशन नंबर Registered - Signature Pending या उसके बाद की स्थिति में ही दर्ज करें।");return;}
+ if(payload.status==="Document Delivered"&&(!payload.delivery_recipient_name||!payload.delivery_recipient_mobile||!payload.delivery_date)){msg("डिलीवरी स्थिति के लिए प्राप्तकर्ता का नाम, मोबाइल नंबर और तारीख जरूरी है।");return;}
+ const {error}=await db.from("work_cases").update(payload).eq("id",id);
+ if(error){msg("केस विवरण अपडेट नहीं हुए: "+error.message);return;}
+ const names=val("editPartyNames").split(",").map(x=>x.trim()).filter(Boolean);
+ const del=await db.from("case_parties").delete().eq("case_id",id);
+ if(del.error){msg("केस अपडेट हुआ, लेकिन पुराने पक्षकार नाम नहीं बदले: "+del.error.message);await loadCases();return;}
+ if(names.length){const ins=await db.from("case_parties").insert(names.map(full_name=>({case_id:id,party_type:"पक्षकार",full_name})));
+  if(ins.error){msg("केस अपडेट हुआ, लेकिन पक्षकार नाम सेव नहीं हुए: "+ins.error.message);await loadCases();return;}}
+ $("caseEditor").classList.add("hidden");msg("केस के सभी विवरण अपडेट हो गए। भुगतान इतिहास सुरक्षित रखा गया है।");await loadCases();
+ if(activeCustomerId)await openCustomer(activeCustomerId);
+}
+$("editCaseStatus").addEventListener("change",()=>{const allowed=registrationNumberAllowedStatuses.includes(val("editCaseStatus"))&&val("editCaseStatus")!=="Document Delivered";$("editRegistrationDate").disabled=!allowed;$("editRegistrationNumber").disabled=!allowed;if(!allowed){$("editRegistrationDate").value="";$("editRegistrationNumber").value="";}});
+$("saveFullCaseBtn").onclick=saveFullCase;
+$("cancelFullCaseBtn").onclick=()=>$ ("caseEditor").classList.add("hidden");
+
+$("addPaymentBtn").onclick=async()=>{const case_id=val("paymentCase"),amount=num("paymentAmount");if(!case_id||amount<=0){msg("केस और सही भुगतान राशि भरें।");return;}const payload={case_id,amount,status:val("paymentStatus"),payment_date:val("paymentDate")||today(),payment_method:val("paymentMethod"),notes:val("paymentNotes")||null};const {error}=await db.from("payments").insert(payload);if(error){msg("भुगतान सेव नहीं हुआ: "+error.message);return;}msg("भुगतान रिकॉर्ड जुड़ गया।");$("paymentAmount").value=$("paymentNotes").value="";await loadCases();if(activeCustomerId)await openCustomer(activeCustomerId);};
+async function loadPayments(caseId){
+ const box=$("paymentHistory");if(!caseId){box.textContent="केस चुनने पर भुगतान इतिहास दिखेगा।";return;}
+ box.textContent="भुगतान इतिहास लोड हो रहा है...";
+ const {data,error}=await db.from("payments").select("amount,status,payment_date,payment_method,notes,created_at").eq("case_id",caseId).order("payment_date",{ascending:false});
+ if(error){box.textContent="भुगतान इतिहास नहीं मिला: "+error.message;return;}
+ const rows=data||[];const paid=rows.filter(x=>x.status==="प्राप्त").reduce((a,x)=>a+Number(x.amount||0),0);
+ box.innerHTML=`<h4>भुगतान इतिहास</h4>${rows.length?rows.map(x=>`<div class="item">₹${Number(x.amount||0).toFixed(2)} · ${esc(x.status)} · ${esc(x.payment_date||"—")} · ${esc(x.payment_method||"—")} ${esc(x.notes||"")}</div>`).join(""):"अभी कोई भुगतान दर्ज नहीं है।"}<b>कुल प्राप्त: ₹${paid.toFixed(2)}</b>`;
+}
+$("paymentCase").onchange=e=>{if(e.target.value)loadPayments(e.target.value);else $("paymentHistory").textContent="केस चुनने पर भुगतान इतिहास दिखेगा।";};
+$("documentCase").onchange=e=>{if(e.target.value)loadDocuments(e.target.value);else $("documentList").textContent="दस्तावेज देखने के लिए केस चुनें।";};
+$("uploadDocumentBtn").onclick=async()=>{const caseId=val("documentCase"),title=val("documentTitle"),file=$("documentFile").files[0];if(!caseId||!title||!file){msg("केस, दस्तावेज का नाम और फाइल चुनें।");return;}const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${caseId}/${Date.now()}_${safeName}`;msg("Private Storage में अपलोड हो रहा है...");const up=await db.storage.from("customer-documents").upload(path,file,{upsert:false});if(up.error){msg("फाइल अपलोड नहीं हुई: "+up.error.message);return;}const ins=await db.from("documents").insert({case_id:caseId,title,storage_path:path,status:"उपलब्ध",access_revoked:false});if(ins.error){msg("फाइल Storage में चली गई, लेकिन documents रिकॉर्ड नहीं बना: "+ins.error.message+" Path: "+path);return;}msg("दस्तावेज private bucket में सुरक्षित अपलोड हो गया।");$("documentTitle").value="";$("documentFile").value="";await loadDocuments(caseId);};
+async function loadDocuments(caseId){
+ const box=$("documentList");if(!caseId){box.textContent="केस चुनने पर दस्तावेज सूची दिखेगी।";return;}
+ box.textContent="दस्तावेज लोड हो रहे हैं...";
+ const {data,error}=await db.from("documents").select("id,title,status,storage_path,access_revoked,created_at").eq("case_id",caseId).order("created_at",{ascending:false});
+ if(error){box.textContent="दस्तावेज सूची नहीं मिली: "+error.message;return;}
+ const rows=data||[];const currentCase=cases.find(c=>c.id===caseId);
+ box.innerHTML=`<h4>अपलोड किए गए दस्तावेज</h4>${rows.length?rows.map(d=>`<div class="item"><strong>${esc(d.title)}</strong> · ${esc(d.status||"—")} ${d.access_revoked?"(Access revoked)":""}<div class="compact-actions"><button class="secondary" data-doc-open="${d.id}">अस्थायी लिंक खोलें</button></div></div>`).join(""):"अभी कोई दस्तावेज अपलोड नहीं है।"}`;
+ box.querySelectorAll("[data-doc-open]").forEach(b=>b.onclick=async()=>{const d=rows.find(x=>x.id===b.dataset.docOpen);if(!d||d.access_revoked){msg("इस दस्तावेज़ की पहुँच बंद है।");return;}const {data:link,error:le}=await db.storage.from("customer-documents").createSignedUrl(d.storage_path,60);if(le){msg("दस्तावेज़ लिंक नहीं बना: "+le.message);return;}window.open(link.signedUrl,"_blank","noopener");});
+ }
+$("documentCase").onchange=e=>loadDocuments(e.target.value);
+// Customer Portal: redeems a server-validated, one-time token. No payment data is queried or displayed.
+$("showAdminBtn").onclick=()=>{$("customerPortal").classList.add("hidden");if(db.auth.getSession){db.auth.getSession().then(({data})=>{if(data?.session){$("dashboard").classList.remove("hidden");$("loginBox").classList.add("hidden");}else{$("loginBox").classList.remove("hidden");$("dashboard").classList.add("hidden");}});}else{$("loginBox").classList.remove("hidden");}};
+$("showCustomerBtn").onclick=()=>{$("dashboard").classList.add("hidden");$("loginBox").classList.add("hidden");$("mfaBox").classList.add("hidden");$("customerPortal").classList.remove("hidden");$("customerSearchResults").textContent="अपना खोज विकल्प चुनकर जानकारी भरें।";window.scrollTo({top:0,behavior:"smooth"});};
+// Customer document flow: search -> request token -> enter token on the matching document -> download.
+const searchModeInputs=[...document.querySelectorAll('input[name="portalSearchMode"]')];
+function updateSearchMode(){const mode=document.querySelector('input[name="portalSearchMode"]:checked')?.value||"mobile";$("mobileSearchFields").classList.toggle("hidden",mode!=="mobile");$("detailsSearchFields").classList.toggle("hidden",mode!=="details");$("customerSearchResults").textContent=mode==="mobile"?"मोबाइल नंबर डालकर दस्तावेज खोजें।":"नाम और दस्तावेज की तारीख या दस्तावेज नंबर डालें।";}
+searchModeInputs.forEach(x=>x.addEventListener("change",updateSearchMode));updateSearchMode();
+// Customer search/request and admin approval queue. Requires the matching secure Edge Functions and table described separately.
+let portalMatches=[];
+$("searchCustomerDocsBtn").onclick=async()=>{
+ const mode=document.querySelector('input[name="portalSearchMode"]:checked')?.value||"mobile";
+ const mobile=mode==="mobile"?val("portalMobile").replace(/\D/g,""):"";
+ const full_name=mode==="details"?val("portalName"):"";
+ const document_date=mode==="details"?val("portalDocDate"):"";
+ const document_number=mode==="details"?val("portalDocNo"):"";
+ const out=$("customerSearchResults");
+ if(mode==="mobile"&&!/^[6-9]\d{9}$/.test(mobile)){out.textContent="कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।";return;}
+ if(mode==="details"&&(!full_name||((!document_date&&!document_number)||(document_date&&document_number)))){out.textContent="पूरा नाम और दस्तावेज की तारीख या दस्तावेज नंबर में से केवल एक भरें।";return;}
+ const b=$("searchCustomerDocsBtn");b.disabled=true;out.textContent="दस्तावेज खोजे जा रहे हैं...";
+ try{
+  const payload=mode==="mobile"?{search_type:"mobile",mobile}:{search_type:"name_document",full_name,document_date:document_date||null,document_number:document_number||null};
+  const {data,error}=await db.functions.invoke("customer-document-search",{body:payload});
+  if(error)throw error;if(!data?.success||!Array.isArray(data.documents))throw new Error(data?.error||"रिकॉर्ड नहीं मिला।");
+  portalMatches=data.documents;out.replaceChildren();
+  if(!portalMatches.length){out.textContent="दी गई जानकारी से कोई दस्तावेज नहीं मिला।";return;}
+  portalMatches.forEach(d=>{
+   const card=document.createElement("div");card.className="item";
+   const title=document.createElement("strong");title.textContent=d.title||d.document_name||"Document";
+   const meta=document.createElement("p");meta.className="small muted";meta.textContent=[d.document_type,d.document_date,d.document_number,d.status].filter(Boolean).join(" · ");
+   const openReq=document.createElement("button");openReq.textContent="दस्तावेज खोलें / Open Document";
+   const area=document.createElement("div");area.className="portal-result hidden";
+   openReq.onclick=async()=>{
+    openReq.disabled=true;openReq.textContent="Token Request भेजी जा रही है...";
+    try{
+     const requestPayload={document_id:d.id,search_type:mode,...(mode==="mobile"?{mobile}:{full_name,document_date:document_date||null,document_number:document_number||null})};
+     const r=await db.functions.invoke("customer-document-request",{body:requestPayload});
+     if(r.error){let detail=r.error.message||"Request failed";try{const ctx=r.error.context;if(ctx&&typeof ctx.json==="function"){const body=await ctx.json();if(body?.error)detail=body.error;}}catch(_){}throw new Error(detail);}
+     if(r.data?.payment_pending)throw new Error(r.data.error||"Payment is pending. Please clear the outstanding balance before requesting document access.");
+     if(!r.data?.success)throw new Error(r.data?.error||"Token request could not be submitted.");
+     area.classList.remove("hidden");area.replaceChildren();
+     const note=document.createElement("p");note.textContent="आपकी Token Request कार्यालय को भेज दी गई है। Admin द्वारा Token जारी होने पर 6 अंकों का Token नीचे दर्ज करें।";
+     const tokenInput=document.createElement("input");tokenInput.type="text";tokenInput.inputMode="numeric";tokenInput.maxLength=6;tokenInput.placeholder="6 अंकों का Token / 6-digit token";tokenInput.autocomplete="one-time-code";
+     const verify=document.createElement("button");verify.textContent="Token Verify करके File Download करें";
+     const status=document.createElement("div");status.className="small";
+     verify.onclick=async()=>{
+      const token=tokenInput.value.trim();if(!/^\d{6}$/.test(token)){status.textContent="6 अंकों का सही Token दर्ज करें।";return;}
+      verify.disabled=true;status.textContent="Token सत्यापित हो रहा है...";
+      try{
+       const {data:redeemed,error:redeemError}=await db.functions.invoke("customer-document-redeem",{body:{token,document_id:d.id}});
+       if(redeemError)throw redeemError;
+       if(!redeemed?.success||typeof redeemed.document_url!=="string")throw new Error(redeemed?.error||"दस्तावेज लिंक नहीं मिला।");
+       const u=new URL(redeemed.document_url);if(u.protocol!=="https:")throw new Error("असुरक्षित दस्तावेज लिंक अस्वीकार किया गया।");
+       status.textContent="Token सफल। File डाउनलोड/खोलने की तैयारी है...";
+       const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.download="";a.textContent="दस्तावेज डाउनलोड करें / Download Document";area.append(a);a.click();tokenInput.value="";
+      }catch(e){status.textContent="Token असफल: "+(e.message||String(e))+" नया Token लेने के लिए Admin से संपर्क करें।";verify.disabled=false;}
+     };
+     area.append(note,tokenInput,verify,status);openReq.textContent="Request भेज दी गई";
+    }catch(e){openReq.disabled=false;openReq.textContent="दस्तावेज खोलें / Open Document";alert("Token Request नहीं भेजी गई: "+(e.message||String(e)));}
+   };
+   card.append(title,meta,openReq,area);out.append(card);
+  });
+ }catch(e){out.textContent="खोज अभी उपलब्ध नहीं है: "+(e.message||String(e))+". Supabase में customer-document-search Edge Function deploy होना जरूरी है.";}
+ finally{b.disabled=false;}
+};
+async function loadTokenRequests(){const box=$("tokenRequestsList");box.textContent="Requests लोड हो रही हैं...";const {data,error}=await db.from("document_access_requests").select("id,customer_name,customer_mobile,document_id,document_title,status,created_at").eq("status","pending").order("created_at",{ascending:true});if(error){box.textContent="Request सूची उपलब्ध नहीं: "+error.message+" (document_access_requests table/policies बनाना बाकी हो सकता है)।";return;}if(!data?.length){box.textContent="कोई Pending Request नहीं है।";return;}box.replaceChildren();data.forEach(r=>{const card=document.createElement("div");card.className="item";const info=document.createElement("div");info.textContent=`${r.customer_name||"ग्राहक"} · ${r.customer_mobile||""} · ${r.document_title||r.document_id} · ${new Date(r.created_at).toLocaleString("en-IN")}`;const btn=document.createElement("button");btn.textContent="6 Digit Token Generate करें";btn.onclick=async()=>{btn.disabled=true;try{const {data:res,error:err}=await db.functions.invoke("customer-document-approve",{body:{request_id:r.id}});if(err)throw err;if(!res?.success||!/^\d{6}$/.test(res.token||""))throw new Error(res?.error||"6 digit token response नहीं मिला");const result=document.createElement("div");result.className="portal-result";result.textContent=`Token: ${res.token} — Expiry: 10 minutes. ग्राहक को सुरक्षित रूप से दें।`;card.append(result);btn.textContent="Token जारी हो गया";await loadTokenRequests();}catch(e){btn.disabled=false;alert("Token जारी नहीं हुआ: "+(e.message||String(e)));}};card.append(info,btn);box.append(card);});}
+$("refreshTokenRequestsBtn")?.addEventListener("click",loadTokenRequests);
+const _refreshAll=refreshAll;refreshAll=async()=>{await _refreshAll();await loadTokenRequests();};
+// Bilingual text toggle for all explicitly tagged customer-facing labels and buttons.
+function applyPortalLanguage(){document.querySelectorAll("[data-hi][data-en]").forEach(el=>{el.textContent=english?el.dataset.en:el.dataset.hi;});}
+const _translatePage=translatePage;translatePage=function(){_translatePage();applyPortalLanguage();};
+applyPortalLanguage();
+
+</script></body></html>
