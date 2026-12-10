@@ -95,7 +95,7 @@ input,select,textarea{box-shadow:inset 0 2px 4px rgba(15,39,69,.06);border-radiu
 </section>
 <section id="casesTab" class="tabPanel hidden">
 <div class="card"><h3>नया केस / कार्य दर्ज करें</h3>
-<label for="caseCustomerSearch">ग्राहक खोजें / Search Customer</label><input id="caseCustomerSearch" type="search" placeholder="ग्राहक का नाम या मोबाइल लिखकर खोजें"><label>ग्राहक चुनें</label><select id="caseCustomer"><option value="">पहले ग्राहक जोड़ें</option></select>
+<label for="caseCustomerSearch">ग्राहक खोजें / Search Customer</label><input id="caseCustomerSearch" type="search" placeholder="नाम या मोबाइल लिखें, फिर नीचे सूची से ग्राहक चुनें"><label>ग्राहक चुनें</label><select id="caseCustomer"><option value="">पहले ग्राहक जोड़ें</option></select>
 <input id="workType" class="hidden" aria-hidden="true"><label>पक्षकार का नाम</label><input id="partyNames" placeholder="एक से अधिक नाम हों तो कॉमा लगाकर लिखें">
 <div class="grid">
 <input id="documentType" placeholder="Document Type / दस्तावेज का प्रकार">
@@ -123,11 +123,11 @@ input,select,textarea{box-shadow:inset 0 2px 4px rgba(15,39,69,.06);border-radiu
 
 </section>
 <section id="paymentsTab" class="tabPanel hidden"><div class="card"><h3>भुगतान दर्ज करें</h3><p class="muted small">हर भुगतान अलग रिकॉर्ड के रूप में जुड़ेगा; पुराना भुगतान overwrite नहीं होगा।</p>
-<select id="paymentCase"><option value="">केस चुनें</option></select><div id="paymentHistory" class="small muted">केस चुनने पर भुगतान इतिहास दिखेगा।</div><div class="grid"><input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="राशि ₹"><input id="paymentDate" type="date"><select id="paymentMethod"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Other</option></select><select id="paymentStatus"><option>प्राप्त</option><option>लंबित</option></select></div><textarea id="paymentNotes" placeholder="भुगतान संबंधी नोट्स"></textarea><button id="addPaymentBtn">भुगतान सेव करें</button></div>
+<label for="paymentCaseSearch">केस खोजें / Search Case</label><input id="paymentCaseSearch" type="search" placeholder="ग्राहक का नाम, मोबाइल या Document No. लिखें"><label for="paymentCase">केस चुनें / Select Case</label><select id="paymentCase"><option value="">केस चुनें</option></select><div id="paymentHistory" class="small muted">केस चुनने पर भुगतान इतिहास दिखेगा।</div><div class="grid"><input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="राशि ₹"><input id="paymentDate" type="date"><select id="paymentMethod"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Other</option></select><select id="paymentStatus"><option>प्राप्त</option><option>लंबित</option></select></div><textarea id="paymentNotes" placeholder="भुगतान संबंधी नोट्स"></textarea><button id="addPaymentBtn">भुगतान सेव करें</button></div>
 </section>
 <section id="tokenRequestsTab" class="tabPanel hidden"><div class="card"><h3>ग्राहक Token Requests / Pending Requests</h3><p class="small muted">Pending और Approved Requests की स्थिति यहाँ देखें। जारी Token केवल Generate करते समय Admin को दिखता है; पुराने Hash से 6 अंकों का Token वापस नहीं निकाला जा सकता।</p><h4>जारी / Approved Tokens</h4><div id="approvedTokenRequestsList" class="small muted">लोड हो रहा है...</div><button id="refreshTokenRequestsBtn" class="secondary">Refresh Requests</button><div id="tokenRequestsList">Requests लोड नहीं हुई हैं।</div></div></section>
 <section id="documentsTab" class="tabPanel hidden"><div class="card"><h3>निजी दस्तावेज अपलोड करें</h3><p class="muted small">फाइलें private bucket <b>customer-documents</b> में रहेंगी। Public URL नहीं बनाया जाएगा।</p>
-<select id="documentCase"><option value="">केस चुनें</option></select><div id="documentCaseInfo" class="item small muted">केस चुनने पर Document No. यहाँ दिखेगा।</div><div id="documentList" class="small muted">केस चुनने पर दस्तावेज सूची दिखेगी।</div><label for="documentTitle">अपलोड दस्तावेज का नाम / Document No.</label><input id="documentTitle" placeholder="Document No."><input id="documentFile" type="file"><button id="uploadDocumentBtn">Private Storage में Upload करें</button></div>
+<label for="documentCaseSearch">केस खोजें / Search Case</label><input id="documentCaseSearch" type="search" placeholder="ग्राहक का नाम, मोबाइल या Document No. लिखें"><label for="documentCase">केस चुनें / Select Case</label><select id="documentCase"><option value="">केस चुनें</option></select><div id="documentCaseInfo" class="item small muted">केस चुनने पर Document No. यहाँ दिखेगा।</div><div id="documentList" class="small muted">केस चुनने पर दस्तावेज सूची दिखेगी।</div><label for="documentTitle">अपलोड दस्तावेज का नाम / Document No.</label><input id="documentTitle" placeholder="Document No."><input id="documentFile" type="file"><button id="uploadDocumentBtn">Private Storage में Upload करें</button></div>
 </section>
 </section>
 <p id="message" role="status"></p>
@@ -218,7 +218,7 @@ function fillCustomerSelect(){
  const selected=select.value;
  const q=val("caseCustomerSearch").trim().toLocaleLowerCase("en-IN");
  const filtered=customers.filter(c=>`${c.full_name||""} ${c.mobile||""}`.toLocaleLowerCase("en-IN").includes(q));
- select.innerHTML='<option value="">ग्राहक चुनें</option>'+filtered.map(c=>`<option value="${c.id}">${esc(c.full_name)} — ${esc(c.mobile)}</option>`).join("");
+ select.innerHTML='<option value="">'+(filtered.length?'ग्राहक चुनें':'कोई ग्राहक नहीं मिला')+'</option>'+filtered.map(c=>`<option value="${c.id}">${esc(c.full_name)} — ${esc(c.mobile)}</option>`).join("");
  if(filtered.some(c=>c.id===selected)) select.value=selected;
 }
 $("caseCustomerSearch").addEventListener("input",fillCustomerSelect);
@@ -294,10 +294,28 @@ async function generateCustomerReceipt(caseId){
  w.document.close();
 }
 
-function fillCaseSelects(){
- const opts='<option value="">केस चुनें</option>'+cases.map(c=>`<option value="${c.id}">Document No.: ${esc(c.document_name||"—")} — ${esc(c.work_type||"")} — ${esc(c.customers?.full_name||"")}</option>`).join("");
- ["paymentCase","documentCase"].forEach(id=>{const previous=$(id).value;$(id).innerHTML=opts;if(cases.some(c=>c.id===previous))$(id).value=previous;});
+function buildCaseOptionLabel(c){
+ return `Document No.: ${c.document_name||"—"} — ${c.work_type||"कार्य"} — ${c.customers?.full_name||"ग्राहक"} — ${c.customers?.mobile||""}`;
 }
+function fillOneCaseSelect(selectId, searchId){
+ const select=$(selectId);
+ if(!select) return;
+ const previous=select.value;
+ const q=searchId?val(searchId).trim().toLocaleLowerCase("en-IN"):"";
+ const filtered=cases.filter(c=>{
+  const haystack=`${c.document_name||""} ${c.work_type||""} ${c.customers?.full_name||""} ${c.customers?.mobile||""}`.toLocaleLowerCase("en-IN");
+  return haystack.includes(q);
+ });
+ select.innerHTML='<option value="">'+(filtered.length?'केस चुनें':'कोई केस नहीं मिला')+'</option>'+
+  filtered.map(c=>`<option value="${c.id}">${esc(buildCaseOptionLabel(c))}</option>`).join("");
+ if(filtered.some(c=>c.id===previous)) select.value=previous;
+}
+function fillCaseSelects(){
+ fillOneCaseSelect("paymentCase","paymentCaseSearch");
+ fillOneCaseSelect("documentCase","documentCaseSearch");
+}
+$("paymentCaseSearch").addEventListener("input",()=>fillOneCaseSelect("paymentCase","paymentCaseSearch"));
+$("documentCaseSearch").addEventListener("input",()=>fillOneCaseSelect("documentCase","documentCaseSearch"));
 async function addCase(){const customer_id=val("caseCustomer"),work_type=val("documentType");if(!customer_id||!work_type){msg("ग्राहक और Document Type भरें।");return;}const payload={customer_id,work_type:val("documentType")||work_type,document_name:val("documentName")||null,status:normalizeStatus(val("caseStatus")||"Present at SRO (Sub-Registrar Office)"),application_date:val("applicationDate")||null,registration_number:val("registrationNumber")||null,registration_date:val("registrationDate")||null,sub_registrar_office:val("subOffice")||null,notes:val("caseNotes")||null,duty_fee:num("dutyFee"),office_fee:num("officeFee"),other_fee:num("otherFee")};if(payload.registration_number && !registrationNumberAllowedStatuses.includes(payload.status)){msg("रजिस्ट्रेशन नंबर Registered - Signature Pending या उसके बाद की स्थिति में ही दर्ज करें।");return;}
 const {data:created,error}=await db.from("work_cases").insert(payload).select("id").single();if(error){msg("केस सेव नहीं हुआ: "+error.message);return;}
 const initialAmount=num("initialReceived");if(initialAmount>0){const pay={case_id:created.id,amount:initialAmount,status:val("initialPaymentStatus")||"प्राप्त",payment_date:val("initialPaymentDate")||today(),payment_method:val("initialPaymentMethod")||"Cash",notes:val("initialPaymentNotes")||"प्रारंभिक भुगतान / Initial payment"};const savedPay=await db.from("payments").insert(pay);if(savedPay.error){msg("केस सेव हुआ, लेकिन प्रारंभिक भुगतान सेव नहीं हुआ: "+savedPay.error.message+" कृपया Payment पेज से एक बार दर्ज करें।");return;}}
