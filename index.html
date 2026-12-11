@@ -88,7 +88,7 @@ input,select,textarea{box-shadow:inset 0 2px 4px rgba(15,39,69,.06);border-radiu
 <div class="card hidden" id="caseEditor"><h3>पूरा केस विवरण अपडेट करें</h3><p class="small muted">यहाँ बदलाव करने के बाद “सभी विवरण अपडेट करें” दबाएँ। भुगतान इतिहास अलग से सुरक्षित रहेगा।</p>
 <input id="editCaseId" type="hidden">
 <label>पक्षकारों के नाम (कॉमा लगाकर अलग करें)</label><input id="editPartyNames" placeholder="पक्षकारों के नाम">
-<div class="grid"><label>Document Type<input id="editWorkType"></label><label>Document No<input id="editDocumentName"></label><label>Sub Registrar Office<input id="editSubOffice"></label><label>आवेदन तारीख<input id="editApplicationDate" type="date"></label><label>Registration Date<input id="editRegistrationDate" type="date"></label><label>दस्तावेज की स्थिति<select id="editCaseStatus"><option value="Present at SRO (Sub-Registrar Office)">SRO में प्रस्तुत</option><option value="Registered - Signature Pending">हस्ताक्षर लंबित</option><option value="Registration & Signature Completed">हस्ताक्षर एवं पंजीकरण पूर्ण</option><option value="Document Available at Office / Ready for Collection">कार्यालय में उपलब्ध</option><option value="Document Delivered">ग्राहक को सुपुर्द</option></select></label><label>Registration Number<input id="editRegistrationNumber"></label></div>
+<div class="grid"><label>Document Type<input id="editWorkType"></label><label>Document No<input id="editDocumentName"></label><label>Sub Registrar Office<input id="editSubOffice"></label><label>आवेदन तारीख<input id="editApplicationDate" type="date"></label><label>Registration Date<input id="editRegistrationDate" type="date"></label><label>दस्तावेज की स्थिति<select id="editCaseStatus"><option value="Present at SRO (Sub-Registrar Office)">SRO में प्रस्तुत</option><option value="Registered – Signature Pending">हस्ताक्षर लंबित</option><option value="Registration & Signature Completed">हस्ताक्षर एवं पंजीकरण पूर्ण</option><option value="Document Available at Office / Ready for Collection">कार्यालय में उपलब्ध</option><option value="Document Delivered">ग्राहक को सुपुर्द</option></select></label><label>Registration Number<input id="editRegistrationNumber"></label></div>
 <label>अन्य विवरण / Notes</label><textarea id="editCaseNotes"></textarea><h4>फीस का हिसाब (₹)</h4><div class="grid"><label>Duty Fee<input id="editDutyFee" type="number" min="0" step="0.01"></label><label>Office Fee<input id="editOfficeFee" type="number" min="0" step="0.01"></label><label>Other Charges<input id="editOtherFee" type="number" min="0" step="0.01"></label></div>
 <h4>Delivery Details</h4><div class="grid"><label>प्राप्तकर्ता का नाम<input id="editDeliveryName"></label><label>प्राप्तकर्ता मोबाइल<input id="editDeliveryMobile"></label><label>Delivery Date<input id="editDeliveryDate" type="date"></label></div><label>Delivery Notes</label><textarea id="editDeliveryNotes"></textarea>
 <div class="row"><button id="saveFullCaseBtn">सभी विवरण अपडेट करें</button><button class="secondary" id="cancelFullCaseBtn">रद्द करें</button></div></div>
@@ -103,7 +103,7 @@ input,select,textarea{box-shadow:inset 0 2px 4px rgba(15,39,69,.06);border-radiu
 <label for="caseStatus">Document Status / दस्तावेज की स्थिति</label>
 <select id="caseStatus">
 <option value="Present at SRO (Sub-Registrar Office)">Present at SRO (Sub-Registrar Office) / SRO में प्रस्तुत</option>
-<option value="Registered - Signature Pending">Registered – Signature Pending / हस्ताक्षर लंबित</option>
+<option value="Registered – Signature Pending">Registered – Signature Pending / हस्ताक्षर लंबित</option>
 <option value="Registration & Signature Completed">Registration & Signature Completed / हस्ताक्षर एवं पंजीकरण पूर्ण</option>
 <option value="Document Available at Office / Ready for Collection">Document Available at Office / Ready for Collection / कार्यालय में उपलब्ध</option>
 <option value="Document Delivered">Document Delivered / ग्राहक को सुपुर्द</option>
@@ -144,11 +144,11 @@ const val=id=>$(id).value.trim();
 const num=id=>Number($(id).value||0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function today(){return new Date().toISOString().slice(0,10)}
-const STATUS_VALUES=["Present at SRO (Sub-Registrar Office)","Registered - Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
+const STATUS_VALUES=["Present at SRO (Sub-Registrar Office)","Registered – Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
 const STATUS_BILINGUAL={"Present at SRO (Sub-Registrar Office)":"Present at SRO (Sub-Registrar Office) / SRO में प्रस्तुत","Registered - Signature Pending":"Registered - Signature Pending / हस्ताक्षर लंबित","Registered – Signature Pending":"Registered - Signature Pending / हस्ताक्षर लंबित","Registration & Signature Completed":"Registration & Signature Completed / हस्ताक्षर एवं पंजीकरण पूर्ण","Document Available at Office / Ready for Collection":"Document Available at Office / Ready for Collection / कार्यालय में उपलब्ध","Document Delivered":"Document Delivered / ग्राहक को सुपुर्द"};
 function normalizeStatus(s){
  const value=String(s||"").trim();
- if(value==="Registered – Signature Pending" || value==="Registered — Signature Pending") return "Registered - Signature Pending";
+ if(value==="Registered - Signature Pending" || value==="Registered — Signature Pending") return "Registered – Signature Pending";
  return value;
 }
 function statusLabel(s){const value=normalizeStatus(s);return STATUS_BILINGUAL[value]||value||"—";}
@@ -177,7 +177,7 @@ $("continueSessionBtn").onclick=continueAdminSession;
 async function verifyMFA(){const code=val("totp");if(!/^\d{6}$/.test(code)){msg("6 अंकों का सही कोड डालें।");return;}const {error}=await db.auth.mfa.verify({factorId,challengeId,code});if(error){msg("Verification Error: "+error.message);return;}const {data}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(data.currentLevel!=="aal2"){msg("MFA पूरा नहीं हुआ।");return;}startAdminSessionLimit();$("mfaBox").classList.add("hidden");$("dashboard").classList.remove("hidden");setTab("overviewTab");msg("Admin Login सफल। यह Admin Session एक घंटे बाद अपने-आप समाप्त हो जाएगा।");await refreshAll();}
 async function logout(automatic=false){clearAdminExpiryTimer();localStorage.removeItem(ADMIN_SESSION_KEY);await db.auth.signOut();if(automatic)alert("Your Admin session has expired after one hour. Please log in again.");location.reload();}
 function setTab(id){document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));}
-const registrationNumberAllowedStatuses=["Registered - Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
+const registrationNumberAllowedStatuses=["Registered – Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
 function syncRegistrationInput(){
  const done=registrationNumberAllowedStatuses.includes(val("caseStatus"));
  $("registrationNumber").disabled=!done;
