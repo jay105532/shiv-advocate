@@ -54,6 +54,26 @@ input,select,textarea{box-shadow:inset 0 2px 4px rgba(15,39,69,.06);border-radiu
  .header-advocates{grid-template-columns:1fr;gap:8px}
  .report-summary-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Prime 3D & Executive UI Polish */
+body{background:radial-gradient(circle at top left,#eef3f9 0%,#e4ecf5 55%,#dde6f0 100%)}
+header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);box-shadow:0 10px 28px rgba(10,28,50,.28);border-bottom:3px solid #c69b45}
+.header-office-title{text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.advocate-badge{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.06));backdrop-filter:blur(6px);box-shadow:0 6px 16px rgba(7,20,38,.22),inset 0 1px 0 rgba(255,255,255,.22)}
+.card{background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%);border:1px solid rgba(180,196,214,.45);box-shadow:0 10px 0 rgba(15,39,69,.07),0 18px 34px rgba(15,39,69,.12)}
+.stat-card{background:linear-gradient(145deg,#ffffff 0%,#f2f6fb 100%);border:1px solid #d8e2ee;box-shadow:0 6px 0 rgba(15,39,69,.06),0 10px 20px rgba(15,39,69,.09)}
+.stat-card.fee-duty{border-top:4px solid #0284c7}
+.stat-card.fee-office{border-top:4px solid #7c3aed}
+.stat-card.fee-other{border-top:4px solid #d97706}
+.stat-card.fee-total{border-top:4px solid #17365d}
+.admin-office-banner{background:linear-gradient(135deg,#123253 0%,#1d4b78 100%);color:#fff;border-radius:12px;padding:14px 18px;margin-bottom:14px;border:1px solid rgba(198,155,69,.65);box-shadow:0 8px 20px rgba(12,35,59,.2)}
+.admin-office-banner-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:center}
+.admin-office-banner h3{margin:0 0 4px;color:#f6d98e;font-size:19px}
+.admin-office-banner .banner-addr{font-size:12.5px;color:#e6edf7;line-height:1.45}
+.admin-office-banner .banner-advs{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px}
+.admin-office-banner .banner-adv-box{background:rgba(255,255,255,.10);border:1px solid rgba(198,155,69,.4);border-radius:8px;padding:8px 10px}
+.admin-office-banner .banner-adv-box b{color:#f6d98e;display:block;font-size:13.5px}
+@media(max-width:750px){.admin-office-banner-grid{grid-template-columns:1fr}.admin-office-banner .banner-advs{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header>
@@ -101,7 +121,20 @@ input,select,textarea{box-shadow:inset 0 2px 4px rgba(15,39,69,.06);border-radiu
 <input id="totp" inputmode="numeric" maxlength="6" placeholder="6 digit code"><button id="verifyBtn">Verify Code</button></section>
 <section id="dashboard" class="hidden">
 <div class="card hidden" id="sessionWarning" role="alert" style="border:2px solid #d97706;background:#fff7ed"><div class="row"><div><strong>Session ending soon</strong><div class="small">For security, you will be logged out in 5 minutes. Select Continue Session to stay signed in for another hour.</div></div><button type="button" id="continueSessionBtn">Continue Session</button></div></div>
-<div class="card"><div class="row"><div><h2>Admin Dashboard</h2><span class="muted small">केवल MFA सत्यापन के बाद उपलब्ध</span></div><button class="secondary" id="refreshBtn">Refresh</button><button class="danger" id="logoutBtn">Logout</button></div>
+<div class="card">
+<div class="admin-office-banner">
+ <div class="admin-office-banner-grid">
+  <div>
+   <h3>⚖ Shiv Advocate &amp; Associates</h3>
+   <div class="banner-addr">Opposite Bharat Law College, Shekhawat Circle, Tehsil/SDM Office &amp; Anand Lok Road, Near Tatiyawas Toll Plaza, Rampura Dabri, Distt. Jaipur, Rajasthan - 303704 · <a href="https://maps.google.com/?q=Shiv+Advocate+%26+Associates+Rampura+Dabri+Jaipur+303704" target="_blank" rel="noopener noreferrer" style="color:#f6d98e;font-weight:700">📍 Location Map</a></div>
+  </div>
+  <div class="banner-advs">
+   <div class="banner-adv-box"><b>Jayant Kumawat Advocate</b><span>Mob: 7891561780, 7742459399</span></div>
+   <div class="banner-adv-box"><b>Uday Meena Advocate</b><span>Mob: 9351026673</span></div>
+  </div>
+ </div>
+</div>
+<div class="row"><div><h2>Admin Dashboard</h2><span class="muted small">केवल MFA सत्यापन के बाद उपलब्ध</span></div><button class="secondary" id="refreshBtn">Refresh</button><button class="danger" id="logoutBtn">Logout</button></div>
 <div class="tabs">
 <button data-tab="overviewTab" class="active">मुख्य Dashboard</button><button data-tab="monthlyReportTab">Office / Monthly Report</button><button data-tab="customersTab">ग्राहक</button><button data-tab="casesTab">केस / कार्य</button><button data-tab="paymentsTab">भुगतान</button><button data-tab="documentsTab">दस्तावेज</button><button data-tab="tokenRequestsTab">Token Requests</button>
 </div></div>
@@ -165,7 +198,12 @@ input,select,textarea{box-shadow:inset 0 2px 4px rgba(15,39,69,.06);border-radiu
   <div id="monthlyReportHeaderInfo" class="portal-note" style="margin-bottom:12px"></div>
   <div class="report-summary-strip">
    <div class="stat-card"><div class="stat-label">चुने गए महीने के कुल केस</div><div class="stat-value" id="mrCaseCount">0</div></div>
-   <div class="stat-card"><div class="stat-label">कुल तय फीस (Total Fees)</div><div class="stat-value" id="mrTotalFees">₹0.00</div></div>
+   <div class="stat-card fee-duty"><div class="stat-label">कुल ड्यूटी फीस (Duty Fee)</div><div class="stat-value" id="mrDutyFees">₹0.00</div></div>
+   <div class="stat-card fee-office"><div class="stat-label">कुल ऑफिस फीस (Office Fee)</div><div class="stat-value" id="mrOfficeFees">₹0.00</div></div>
+   <div class="stat-card fee-other"><div class="stat-label">कुल अन्य चार्ज (Other Charges)</div><div class="stat-value" id="mrOtherFees">₹0.00</div></div>
+  </div>
+  <div class="report-summary-strip" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+   <div class="stat-card fee-total"><div class="stat-label">कुल ग्रैंड फीस (Duty + Office + Other)</div><div class="stat-value" id="mrTotalFees">₹0.00</div></div>
    <div class="stat-card"><div class="stat-label">प्राप्त भुगतान (Received)</div><div class="stat-value" id="mrPaidAmount">₹0.00</div></div>
    <div class="stat-card"><div class="stat-label">बाकी राशि (Due Balance)</div><div class="stat-value due-amount" id="mrDueAmount">₹0.00</div></div>
   </div>
@@ -354,7 +392,7 @@ function renderCases(){
 }
 
 async function generateCustomerReceipt(caseId){
- const w=window.open("","_blank","width=1150,height=780");
+ const w=window.open("","_blank","width=1050,height=850");
  if(!w){msg("Please allow pop-ups to create the receipt PDF.");return;}
  w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Receipt</title></head><body style='font-family:Arial;padding:24px'>रसीद तैयार हो रही है... / Preparing receipt...</body></html>");
  const c=cases.find(x=>x.id===caseId);if(!c){w.close();msg("Case details not found.");return;}
@@ -378,10 +416,11 @@ async function generateCustomerReceipt(caseId){
  const qrImgUrl="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data="+encodeURIComponent(mapsUrl);
  w.document.open();
  w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer Receipt - ${esc(receiptNo)}</title><style>
- @page{size:210mm 148mm;margin:0}
+ @page{size:A4 portrait;margin:0}
  *{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  html,body{margin:0;padding:0;background:#e9eef4;color:#172b3a;font-family:Arial,sans-serif}
- .sheet{width:210mm;height:148mm;margin:10px auto;padding:5.5mm 6.5mm;position:relative;background:linear-gradient(145deg,#ffffff 0%,#f6faff 60%,#e9f1f8 100%);box-shadow:0 12px 32px #0f274455;border:1px solid #d5e0e9;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+ .a4-page{width:210mm;height:297mm;margin:10px auto;background:#ffffff;box-shadow:0 12px 32px #0f274444;position:relative;overflow:hidden}
+ .sheet{width:210mm;height:148mm;padding:5.5mm 6.5mm;position:relative;background:linear-gradient(145deg,#ffffff 0%,#f6faff 60%,#e9f1f8 100%);border-bottom:1.5px dashed #94a3b8;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
  .sheet:before{content:"";position:absolute;inset:2.5mm;border:1.2px solid #c69b45;pointer-events:none}
  .head{position:relative;display:grid;grid-template-columns:1.15fr 20mm 1.25fr;gap:4mm;align-items:center;background:linear-gradient(135deg,#124d68,#1d718d);color:white;padding:3.8mm 5mm;border-radius:2.5mm}
  .adv-main{font-size:15px;font-weight:800;line-height:1.25;color:#fff}
@@ -411,55 +450,58 @@ async function generateCustomerReceipt(caseId){
  .notes b{font-size:8.5px}
  .foot{text-align:center;font-size:7.2px;color:#4a6375;padding-top:1mm}
  @media print{
-  @page{size:A5 landscape;margin:0}
-  html,body{width:210mm;height:148mm;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden}
-  .sheet{width:210mm!important;height:148mm!important;max-width:none!important;margin:0!important;border:0!important;box-shadow:none!important;page-break-after:avoid;page-break-inside:avoid}
+  @page{size:A4 portrait;margin:0}
+  html,body{width:210mm;height:297mm;margin:0!important;padding:0!important;background:#fff!important}
+  .a4-page{width:210mm!important;height:297mm!important;margin:0!important;box-shadow:none!important;page-break-after:avoid;page-break-inside:avoid}
+  .sheet{width:210mm!important;height:148mm!important;border-bottom:1px dashed #cbd5e1}
   .no-print{display:none!important}
  }
  </style></head><body>
- <div class="sheet">
-  <div class="head">
-   <div>
-    <div class="adv-main">Advocate Jayant Kumawat</div>
-    <div class="contact">Mob. No.: 7891561780, 7742459399<br>Email: Jay105532@gmail.com</div>
-    <div class="adv-sub-name">Advocate Uday Meena</div>
-    <div class="contact">Mob. No.: 9351026673 · Email: Udaymeenarisanni@gmail.com</div>
-   </div>
-   <div class="logo"><svg viewBox="0 0 100 100" width="52" height="52" aria-label="Advocate emblem"><circle cx="50" cy="50" r="46" fill="none" stroke="#b58a32" stroke-width="4"/><path d="M50 16v58M31 30h38M22 35l-12 24h24L22 35zm56 0L66 59h24L78 35zM35 76h30M42 84h16" fill="none" stroke="#173b56" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 59q12 12 24 0M66 59q12 12 24 0" fill="none" stroke="#173b56" stroke-width="3"/></svg></div>
-   <div class="office">
-    <div class="office-title">Shiv Advocate &amp; Associates</div>
-    <div class="contact">Opposite Bharat Law College, Shekhawat Circle<br>Tehsil/SDM Office &amp; Anand Lok Road, Near Tatiyawas Toll Plaza<br>Rampura Dabri, Distt. Jaipur, Rajasthan - 303704<br>Office Mob.: 7891561780, 7742459399</div>
-   </div>
-  </div>
-  <div class="title-row">
-   <div class="title">Customer Receipt</div>
-   <div class="meta"><span>Receipt No.: <b>${esc(receiptNo)}</b></span><span>Receipt Date: <b>${fmtDate(receiptDate)}</b></span></div>
-  </div>
-  <div class="fields">
-   <div class="field"><b>Name</b><span>${safe(customer.full_name)}</span></div>
-   <div class="field"><b>Document No.</b><span>${safe(c.document_name)}</span></div>
-   <div class="field"><b>Date of Document</b><span>${fmtDate(c.application_date)}</span></div>
-   <div class="field"><b>Type of Document</b><span>${safe(c.work_type)}</span></div>
-   <div class="field party"><b>Name of Parties</b><span>${safe(parties.map(p=>p.full_name).filter(Boolean).join(", "))}</span></div>
-   <div class="field party"><b>Other Details</b><span>${safe(c.notes)}</span></div>
-   <div class="field"><b>Party Mob No.</b><span>${safe(first.mobile||customer.mobile)}</span></div>
-   <div class="field due"><b>Due Amount</b><span>${money(due)}</span></div>
-  </div>
-  <div class="mid-bottom">
-   <div class="qr-box">
-    <img src="${qrImgUrl}" alt="Office Location QR Code" crossorigin="anonymous">
-    <div class="qr-info">
-     <b>Office Google Maps Location (Scan / Click):</b><br>
-     <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Open Office Location on Google Maps</a><br>
-     <span>Shiv Advocate &amp; Associates, Rampura Dabri, Jaipur (303704)</span>
+ <div class="a4-page">
+  <div class="sheet">
+   <div class="head">
+    <div>
+     <div class="adv-main">Advocate Jayant Kumawat</div>
+     <div class="contact">Mob. No.: 7891561780, 7742459399<br>Email: Jay105532@gmail.com</div>
+     <div class="adv-sub-name">Advocate Uday Meena</div>
+     <div class="contact">Mob. No.: 9351026673 · Email: Udaymeenarisanni@gmail.com</div>
+    </div>
+    <div class="logo"><svg viewBox="0 0 100 100" width="52" height="52" aria-label="Advocate emblem"><circle cx="50" cy="50" r="46" fill="none" stroke="#b58a32" stroke-width="4"/><path d="M50 16v58M31 30h38M22 35l-12 24h24L22 35zm56 0L66 59h24L78 35zM35 76h30M42 84h16" fill="none" stroke="#173b56" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 59q12 12 24 0M66 59q12 12 24 0" fill="none" stroke="#173b56" stroke-width="3"/></svg></div>
+    <div class="office">
+     <div class="office-title">Shiv Advocate &amp; Associates</div>
+     <div class="contact">Opposite Bharat Law College, Shekhawat Circle<br>Tehsil/SDM Office &amp; Anand Lok Road, Near Tatiyawas Toll Plaza<br>Rampura Dabri, Distt. Jaipur, Rajasthan - 303704<br>Office Mob.: 7891561780, 7742459399</div>
     </div>
    </div>
-   <div class="sign-area"><div class="signline">Signature &amp; Seal</div></div>
+   <div class="title-row">
+    <div class="title">Customer Receipt</div>
+    <div class="meta"><span>Receipt No.: <b>${esc(receiptNo)}</b></span><span>Receipt Date: <b>${fmtDate(receiptDate)}</b></span></div>
+   </div>
+   <div class="fields">
+    <div class="field"><b>Name</b><span>${safe(customer.full_name)}</span></div>
+    <div class="field"><b>Document No.</b><span>${safe(c.document_name)}</span></div>
+    <div class="field"><b>Date of Document</b><span>${fmtDate(c.application_date)}</span></div>
+    <div class="field"><b>Type of Document</b><span>${safe(c.work_type)}</span></div>
+    <div class="field party"><b>Name of Parties</b><span>${safe(parties.map(p=>p.full_name).filter(Boolean).join(", "))}</span></div>
+    <div class="field party"><b>Other Details</b><span>${safe(c.notes)}</span></div>
+    <div class="field"><b>Party Mob No.</b><span>${safe(first.mobile||customer.mobile)}</span></div>
+    <div class="field due"><b>Due Amount</b><span>${money(due)}</span></div>
+   </div>
+   <div class="mid-bottom">
+    <div class="qr-box">
+     <img src="${qrImgUrl}" alt="Office Location QR Code" crossorigin="anonymous">
+     <div class="qr-info">
+      <b>Office Google Maps Location (Scan / Click):</b><br>
+      <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Open Office Location on Google Maps</a><br>
+      <span>Shiv Advocate &amp; Associates, Rampura Dabri, Jaipur (303704)</span>
+     </div>
+    </div>
+    <div class="sign-area"><div class="signline">Signature &amp; Seal</div></div>
+   </div>
+   <div class="notes"><b>Note :-</b> 1. दस्तावेज प्राप्ति हेतु उक्त रसीद को साथ लावे तथा बकाया सम्पूर्ण भुगतान जमा कराकर उक्त रसीद को जमा करवा दें तत्पश्चात दस्तावेज प्राप्त करें।<br>2. दस्तावेज लेने हेतु आने से पूर्व हमसे सम्पर्क कर पधारें ताकि आपको किसी प्रकार की असुविधा ना हो।</div>
+   <div class="foot">Shiv Advocate &amp; Associates · Adv. Jayant Kumawat (7891561780, 7742459399) · Rampura Dabri, Jaipur</div>
   </div>
-  <div class="notes"><b>Note :-</b> 1. दस्तावेज प्राप्ति हेतु उक्त रसीद को साथ लावे तथा बकाया सम्पूर्ण भुगतान जमा कराकर उक्त रसीद को जमा करवा दें तत्पश्चात दस्तावेज प्राप्त करें।<br>2. दस्तावेज लेने हेतु आने से पूर्व हमसे सम्पर्क कर पधारें ताकि आपको किसी प्रकार की असुविधा ना हो।</div>
-  <div class="foot">Shiv Advocate &amp; Associates · Adv. Jayant Kumawat (7891561780, 7742459399) · Rampura Dabri, Jaipur</div>
  </div>
- <div class="no-print" style="text-align:center;padding:12px"><button onclick="window.print()" style="padding:11px 24px;background:#174d68;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer">Print / Save A5 Full Page PDF</button></div>
+ <div class="no-print" style="text-align:center;padding:12px"><button onclick="window.print()" style="padding:11px 24px;background:#174d68;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer">Print / Save A4 Top-Half PDF</button></div>
  <script>
   window.onload=()=>{
    const img=document.querySelector(".qr-box img");
@@ -715,10 +757,16 @@ async function renderMonthlyReport(){
   const refDate=(c.application_date||c.created_at||"").slice(0,7);
   return refDate===ym;
  });
- const totalFees=monthCases.reduce((s,c)=>s+Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0),0);
+ const totalDutyFees=monthCases.reduce((s,c)=>s+Number(c.duty_fee||0),0);
+ const totalOfficeFees=monthCases.reduce((s,c)=>s+Number(c.office_fee||0),0);
+ const totalOtherFees=monthCases.reduce((s,c)=>s+Number(c.other_fee||0),0);
+ const totalFees=totalDutyFees+totalOfficeFees+totalOtherFees;
  const totalPaidOnCases=monthCases.reduce((s,c)=>s+Number(c._paid||0),0);
  const totalDueOnCases=monthCases.reduce((s,c)=>s+Math.max(0,Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0)-Number(c._paid||0)),0);
  if($("mrCaseCount"))$("mrCaseCount").textContent=String(monthCases.length);
+ if($("mrDutyFees"))$("mrDutyFees").textContent=moneyINR(totalDutyFees);
+ if($("mrOfficeFees"))$("mrOfficeFees").textContent=moneyINR(totalOfficeFees);
+ if($("mrOtherFees"))$("mrOtherFees").textContent=moneyINR(totalOtherFees);
  if($("mrTotalFees"))$("mrTotalFees").textContent=moneyINR(totalFees);
  if($("mrPaidAmount"))$("mrPaidAmount").textContent=moneyINR(totalPaidOnCases);
  if($("mrDueAmount"))$("mrDueAmount").textContent=moneyINR(totalDueOnCases);
@@ -728,12 +776,15 @@ async function renderMonthlyReport(){
   if(!monthCases.length){
    caseWrap.innerHTML=`<div style="padding:14px" class="muted">इस महीने (${esc(MONTH_NAMES_HI[month]||month)} ${esc(year)}) में कोई केस दर्ज नहीं है।</div>`;
   }else{
-   caseWrap.innerHTML=`<table><thead><tr><th>क्र.</th><th>तारीख</th><th>ग्राहक / मोबाइल</th><th>Document No. &amp; प्रकार</th><th>स्थिति</th><th>कुल फीस</th><th>प्राप्त</th><th>बाकी</th></tr></thead><tbody>${monthCases.map((c,i)=>{
-    const tf=Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0);
+   caseWrap.innerHTML=`<table><thead><tr><th>क्र.</th><th>तारीख</th><th>ग्राहक / मोबाइल</th><th>Document No. &amp; प्रकार</th><th>Duty Fee</th><th>Office Fee</th><th>Other Charges</th><th>कुल फीस</th><th>प्राप्त</th><th>बाकी</th></tr></thead><tbody>${monthCases.map((c,i)=>{
+    const df=Number(c.duty_fee||0);
+    const of=Number(c.office_fee||0);
+    const ot=Number(c.other_fee||0);
+    const tf=df+of+ot;
     const pd=Number(c._paid||0);
     const du=Math.max(0,tf-pd);
-    return `<tr><td>${i+1}</td><td>${esc((c.application_date||c.created_at||"—").slice(0,10))}</td><td><b>${esc(c.customers?.full_name||"—")}</b><br><span class="small muted">${esc(c.customers?.mobile||"")}</span></td><td>${esc(c.document_name||"—")}<br><span class="small muted">${esc(c.work_type||"")}</span></td><td>${esc(statusLabel(c.status))}</td><td>${moneyINR(tf)}</td><td>${moneyINR(pd)}</td><td class="due-amount">${moneyINR(du)}</td></tr>`;
-   }).join("")}</tbody></table>`;
+    return `<tr><td>${i+1}</td><td>${esc((c.application_date||c.created_at||"—").slice(0,10))}</td><td><b>${esc(c.customers?.full_name||"—")}</b><br><span class="small muted">${esc(c.customers?.mobile||"")}</span></td><td>${esc(c.document_name||"—")}<br><span class="small muted">${esc(c.work_type||"")}</span></td><td>${moneyINR(df)}</td><td>${moneyINR(of)}</td><td>${moneyINR(ot)}</td><td><b>${moneyINR(tf)}</b></td><td>${moneyINR(pd)}</td><td class="due-amount">${moneyINR(du)}</td></tr>`;
+   }).join("")}</tbody><tfoot><tr><th colspan="4" style="text-align:right">मासिक कुल योग (Monthly Total):</th><th>${moneyINR(totalDutyFees)}</th><th>${moneyINR(totalOfficeFees)}</th><th>${moneyINR(totalOtherFees)}</th><th>${moneyINR(totalFees)}</th><th>${moneyINR(totalPaidOnCases)}</th><th class="due-amount">${moneyINR(totalDueOnCases)}</th></tr></tfoot></table>`;
   }
  }
 
@@ -774,9 +825,14 @@ $("printMonthlyReportBtn")?.addEventListener("click",()=>{
  <h3>Office Monthly Report — ${esc(MONTH_NAMES_HI[month]||month)} ${esc(year)}</h3>
  <div class="boxes">
   <div class="box"><small>कुल केस</small><br><b>${esc($("mrCaseCount")?.textContent||"0")}</b></div>
-  <div class="box"><small>कुल तय फीस</small><br><b>${esc($("mrTotalFees")?.textContent||"₹0")}</b></div>
-  <div class="box"><small>प्राप्त भुगतान</small><br><b>${esc($("mrPaidAmount")?.textContent||"₹0")}</b></div>
-  <div class="box"><small>बाकी राशि</small><br><b class="due-amount">${esc($("mrDueAmount")?.textContent||"₹0")}</b></div>
+  <div class="box"><small>कुल Duty Fee</small><br><b>${esc($("mrDutyFees")?.textContent||"₹0")}</b></div>
+  <div class="box"><small>कुल Office Fee</small><br><b>${esc($("mrOfficeFees")?.textContent||"₹0")}</b></div>
+  <div class="box"><small>कुल Other Charges</small><br><b>${esc($("mrOtherFees")?.textContent||"₹0")}</b></div>
+ </div>
+ <div class="boxes" style="grid-template-columns:repeat(3,1fr)">
+  <div class="box"><small>कुल तय फीस (Grand Total)</small><br><b>${esc($("mrTotalFees")?.textContent||"₹0")}</b></div>
+  <div class="box"><small>प्राप्त भुगतान (Received)</small><br><b>${esc($("mrPaidAmount")?.textContent||"₹0")}</b></div>
+  <div class="box"><small>बाकी राशि (Due Balance)</small><br><b class="due-amount">${esc($("mrDueAmount")?.textContent||"₹0")}</b></div>
  </div>
  <h3>केस अनुसार विवरण</h3>${$("monthlyReportTableWrap")?.innerHTML||""}
  <h3>मासिक भुगतान विवरण</h3>${$("monthlyPaymentsTableWrap")?.innerHTML||""}
