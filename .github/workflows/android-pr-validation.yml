@@ -42,7 +42,10 @@ jobs:
             echo "Android SDK manager was not found"
             exit 1
           fi
+          # sdkmanager exits after accepting all licenses; yes may then receive SIGPIPE.
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses
+          set -o pipefail
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install dependencies
