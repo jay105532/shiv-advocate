@@ -394,7 +394,8 @@ function renderCases(){
 async function generateCustomerReceipt(caseId){
  const w=window.open("","_blank","width=1050,height=850");
  if(!w){msg("Please allow pop-ups to create the receipt PDF.");return;}
- w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Receipt</title></head><body style='font-family:Arial;padding:24px'>रसीद तैयार हो रही है... / Preparing receipt...</body></html>");
+ w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Receipt</title></head><body style='font-family:Arial;padding:24px'>रसीद तैयार हो रही है... / Preparing receipt...  <script type="module" src="./src/ota-ready.js"></script>
+</body></html>");
  const c=cases.find(x=>x.id===caseId);if(!c){w.close();msg("Case details not found.");return;}
  const customer=customers.find(x=>x.id===c.customer_id)||c.customers||{};
  const [partyRes,payRes]=await Promise.all([
