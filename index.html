@@ -852,7 +852,7 @@ translatePage();
 
 </script>
 <script>
-if ("serviceWorker" in navigator) {
+if (!/^capacitor:/.test(window.location.protocol) && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch((err) => {
       console.warn("App install support could not be enabled:", err);
