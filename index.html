@@ -672,7 +672,7 @@ $("searchCustomerDocsBtn").onclick=async()=>{
   if(error)throw error;if(!data?.success||!Array.isArray(data.documents))throw new Error(data?.error||"रिकॉर्ड नहीं मिला।");
   portalMatches=data.documents;out.replaceChildren();
   if(!portalMatches.length){out.textContent="दी गई जानकारी से कोई दस्तावेज नहीं मिला।";return;}
-  portalMatches.forEach(d=>{
+  for(const d of portalMatches){
    const card=document.createElement("div");card.className="item";
    const title=document.createElement("strong");title.textContent=d.document_type||"Case / Work";
    const meta=document.createElement("div");meta.className="small muted";
@@ -682,8 +682,15 @@ $("searchCustomerDocsBtn").onclick=async()=>{
    const details=[];
    // Party names originate from case_parties.full_name. Read the supported response aliases.
    const partyRows=Array.isArray(d.parties)?d.parties:(Array.isArray(d.case_parties)?d.case_parties:[]);
-   const partyNamesRaw=d.party_names||d.partyNames||d.party_name||d._partyNames||
+   let partyNamesRaw=d.party_names||d.partyName||d.partyNames||d.party_name||d._partyNames||
     partyRows.map(p=>p?.full_name||p?.party_name||p?.name||"").filter(Boolean).join(", ");
+   // Android fallback: read party names directly when the search function omits them.
+   const targetCaseId=d.case_id||d.work_case_id;
+   if((!partyNamesRaw||!String(partyNamesRaw).trim())&&targetCaseId){
+    const {data:casePartyRows,error:casePartyError}=await db.from("case_parties").select("full_name").eq("case_id",targetCaseId);
+    if(casePartyError)console.warn("Customer portal party-name fallback failed:",casePartyError.message);
+    else if(casePartyRows?.length)partyNamesRaw=casePartyRows.map(p=>p.full_name).filter(Boolean).join(", ");
+   }
    const partyNames=showValue(partyNamesRaw);
    const delivered=String(d.status||"").toLowerCase().includes("delivered");
    const recipient=d.delivery_recipient_name||d.delivered_to||"";
@@ -739,7 +746,7 @@ $("searchCustomerDocsBtn").onclick=async()=>{
     }catch(e){openReq.disabled=false;openReq.textContent="दस्तावेज खोलें / Open Document";alert("Token Request नहीं भेजी गई: "+errorText(e));}
    };
    card.append(title,meta,openReq,area);out.append(card);
-  });
+  }
  }catch(e){out.textContent="खोज अभी उपलब्ध नहीं है: "+errorText(e)+". Supabase में customer-document-search Edge Function deploy होना जरूरी है.";}
  finally{b.disabled=false;}
 };
