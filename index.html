@@ -111,7 +111,12 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
   <div id="detailsSearchFields" class="hidden"><label for="portalName" data-hi="पूरा नाम" data-en="Full Name">पूरा नाम</label><input id="portalName" placeholder="ग्राहक का पूरा नाम" autocomplete="name"><label for="portalAadhaarDetails" data-hi="आधार के अंतिम 4 अंक" data-en="Last 4 digits of Aadhaar">आधार के अंतिम 4 अंक</label><input id="portalAadhaarDetails" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="आधार के अंतिम 4 अंक" autocomplete="off"><label data-hi="दस्तावेज की तारीख या दस्तावेज नंबर में से एक भरें" data-en="Enter either document date or document number">दस्तावेज की तारीख या दस्तावेज नंबर में से एक भरें</label><div class="grid"><div><label for="portalDocDate" data-hi="दस्तावेज की तारीख" data-en="Document Date">दस्तावेज की तारीख</label><input id="portalDocDate" type="date"></div><div><label for="portalDocNo" data-hi="दस्तावेज नंबर" data-en="Document Number">दस्तावेज नंबर</label><input id="portalDocNo" placeholder="Document / Registration Number"></div></div></div>
   <button id="searchCustomerDocsBtn" type="button" data-hi="दस्तावेज खोजें" data-en="Search Documents">दस्तावेज खोजें</button>
  </div>
- <div class="portal-apk-card"><h3>📱 Android App डाउनलोड करें</h3><p class="small muted">Shiv Advocate &amp; Associates का मोबाइल ऐप जल्द उपलब्ध होगा।</p><span class="portal-apk-button" aria-disabled="true">APK Download — Coming Soon</span></div>
+ <div id="apkDownloadBox" style="margin-top:14px;padding:12px;border-radius:10px;background:#f1f5f9;border:1px solid #cbd5e1;text-align:center">
+  <div class="small muted" style="margin-bottom:6px" data-hi="मोबाइल पर आसान उपयोग के लिए हमारा Android ऐप डाउनलोड करें" data-en="Download our Android App for quick access on mobile">मोबाइल पर आसान उपयोग के लिए हमारा Android ऐप डाउनलोड करें</div>
+  <button type="button" id="downloadApkBtn" style="background:linear-gradient(145deg,#15803d,#166534);color:#fff;max-width:300px;margin:0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px">
+   <span>📲</span> <span data-hi="Android App (APK) डाउनलोड करें" data-en="Download Android App (APK)">Android App (APK) डाउनलोड करें</span>
+  </button>
+ </div>
  <div id="customerSearchResults" class="portal-result" role="status" aria-live="polite">अपना खोज विकल्प चुनकर जानकारी भरें।</div>
 </section>
 <section class="card hidden" id="loginBox"><h2>Admin Login</h2>
@@ -395,8 +400,7 @@ function renderCases(){
 async function generateCustomerReceipt(caseId){
  const w=window.open("","_blank","width=1050,height=850");
  if(!w){msg("Please allow pop-ups to create the receipt PDF.");return;}
- w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Receipt</title></head><body style='font-family:Arial;padding:24px'>रसीद तैयार हो रही है... / Preparing receipt...  <script type="module" src="./src/ota-ready.js"></script>
-</body></html>");
+ w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Receipt</title></head><body style='font-family:Arial;padding:24px'>रसीद तैयार हो रही है... / Preparing receipt...</body></html>");
  const c=cases.find(x=>x.id===caseId);if(!c){w.close();msg("Case details not found.");return;}
  const customer=customers.find(x=>x.id===c.customer_id)||c.customers||{};
  const [partyRes,payRes]=await Promise.all([
@@ -858,6 +862,26 @@ $("printMonthlyReportBtn")?.addEventListener("click",()=>{
 const _refreshAllWithReport=refreshAll;
 refreshAll=async()=>{await _refreshAllWithReport();await renderMonthlyReport();};
 
+// Android APK Download Button & Capacitor Native App Detection
+const APK_DOWNLOAD_URL = ""; // Set the published APK URL here when a release is ready.
+function setupApkDownloadButton() {
+ const box = $("apkDownloadBox");
+ const btn = $("downloadApkBtn");
+ if (!box || !btn) return;
+ const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+ if (isNativeApp) { box.classList.add("hidden"); return; }
+ btn.onclick = () => {
+  if (!APK_DOWNLOAD_URL) {
+   alert("Android App (APK) जल्द ही उपलब्ध होगा। अभी आप इस पोर्टल को सीधे ब्राउज़र में उपयोग कर सकते हैं.\\n\\nAndroid App (APK) will be available soon.");
+   return;
+  }
+  const a = document.createElement("a");
+  a.href = APK_DOWNLOAD_URL; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.download = "Shiv-Advocate-Portal.apk"; document.body.appendChild(a); a.click(); a.remove();
+ };
+}
+setupApkDownloadButton();
+
 // Bilingual text toggle for all explicitly tagged customer-facing labels and buttons.
 function applyPortalLanguage(){document.querySelectorAll("[data-hi][data-en]").forEach(el=>{el.textContent=english?el.dataset.en:el.dataset.hi;});}
 const _translatePage=translatePage;translatePage=function(){_translatePage();applyPortalLanguage();};
@@ -865,6 +889,7 @@ applyPortalLanguage();
 translatePage();
 
 </script>
+<script type="module" src="./src/ota-ready.js"></script>
 <script>
 if (!/^capacitor:/.test(window.location.protocol) && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
