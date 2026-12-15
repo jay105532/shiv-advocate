@@ -1,0 +1,28 @@
+name: OtaKit web updates
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build web app
+        run: npm run build
+      - name: Publish OTA update
+        env:
+          OTAKIT_TOKEN: ${{ secrets.OTAKIT_TOKEN }}
+        run: npx --yes @otakit/cli@latest upload --release
