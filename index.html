@@ -112,6 +112,12 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
   <button id="searchCustomerDocsBtn" type="button" data-hi="दस्तावेज खोजें" data-en="Search Documents">दस्तावेज खोजें</button>
  </div>
  <div id="customerSearchResults" class="portal-result" role="status" aria-live="polite">अपना खोज विकल्प चुनकर जानकारी भरें।</div>
+ <div id="apkDownloadBox" style="margin-top:14px;padding:12px;border-radius:10px;background:#f1f5f9;border:1px solid #cbd5e1;text-align:center">
+  <div class="small muted" style="margin-bottom:6px" data-hi="मोबाइल पर आसान उपयोग के लिए हमारा Android ऐप डाउनलोड करें" data-en="Download our Android App for quick access on mobile">मोबाइल पर आसान उपयोग के लिए हमारा Android ऐप डाउनलोड करें</div>
+  <button type="button" id="downloadApkBtn" style="background:linear-gradient(145deg,#15803d,#166534);color:#fff;max-width:300px;margin:0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px">
+   <span>📲</span> <span data-hi="Android App (APK) डाउनलोड करें" data-en="Download Android App (APK)">Android App (APK) डाउनलोड करें</span>
+  </button>
+ </div>
 </section>
 <section class="card hidden" id="loginBox"><h2>Admin Login</h2>
 <input id="email" type="email" placeholder="Admin Email" autocomplete="off">
@@ -700,16 +706,41 @@ $("searchCustomerDocsBtn").onclick=async()=>{
   if(error)throw error;if(!data?.success||!Array.isArray(data.documents))throw new Error(data?.error||"रिकॉर्ड नहीं मिला।");
   portalMatches=data.documents;out.replaceChildren();
   if(!portalMatches.length){out.textContent="दी गई जानकारी से कोई दस्तावेज नहीं मिला।";return;}
-  portalMatches.forEach(d=>{
+
+  for(const d of portalMatches){
    const card=document.createElement("div");card.className="item";
-   const title=document.createElement("strong");title.textContent=d.document_type||"Case / Work";
+   const title=document.createElement("strong");title.style.fontSize="16px";title.textContent=d.document_type||d.work_type||"Case / Work";
+
+   // 1. सबसे पहले बड़ा और Bold Status एवं Delivered to बॉक्स
+   const statusBanner=document.createElement("div");
+   statusBanner.style.cssText="background:#fff8e6;border:1.5px solid #c69b45;border-radius:8px;padding:10px 12px;margin:8px 0;color:#172033;";
+   
+   const statusLine=document.createElement("div");
+   statusLine.style.cssText="font-size:17px;font-weight:800;color:#124d68;line-height:1.4;";
+   statusLine.textContent="स्थिति / Status: "+(d.status?statusLabel(d.status):"—");
+   statusBanner.append(statusLine);
+
+   if(d.delivery_recipient_name || String(d.status||"").toLowerCase().includes("delivered")){
+    const deliveredLine=document.createElement("div");
+    deliveredLine.style.cssText="font-size:16.5px;font-weight:800;color:#15803d;margin-top:5px;line-height:1.4;";
+    deliveredLine.textContent="दस्तावेज प्राप्तकर्ता / Delivered to: "+(d.delivery_recipient_name||"—");
+    statusBanner.append(deliveredLine);
+   }
+
+   // 2. पक्षकारों के नाम (Name of Parties) निकालना (Edge function या सीधे case_parties टेबल से)
+   const extractParties=raw=>{
+    if(Array.isArray(raw))return raw.map(p=>typeof p==="string"?p:(p?.full_name||p?.name||"")).filter(Boolean).join(", ");
+    return String(raw||"").trim();
+   };
+   let partyNamesText=extractParties(d.party_names)||extractParties(d.partyName)||extractParties(d.partyNames)||extractParties(d.parties)||extractParties(d.case_parties);
+   const targetCaseId=d.case_id||d.work_case_id;
+   if(!partyNamesText && targetCaseId){
+    const {data:cpRows}=await db.from("case_parties").select("full_name").eq("case_id",targetCaseId);
+    if(cpRows&&cpRows.length)partyNamesText=cpRows.map(p=>p.full_name).filter(Boolean).join(", ");
+   }
+
    const meta=document.createElement("div");meta.className="small muted";
-   // Customer Portal fields are fixed permanently; Admin cannot toggle their visibility.
-   // Never show Registration Date, Registration Number, fees, or payment information here.
    const showValue=value=>(value===undefined||value===null||String(value).trim()==="")?"—":String(value);
-   const partyNamesText=Array.isArray(d.parties)
-    ? d.parties.map(p=>typeof p==="string"?p:(p?.full_name||"")).filter(Boolean).join(", ")
-    : (d.party_names||d.parties||d.case_parties||"");
    const details=[];
    details.push("ग्राहक / Customer: "+showValue(d.customer_name||d.full_name));
    details.push("पक्षकारों के नाम / Name of Parties: "+showValue(partyNamesText));
@@ -718,12 +749,8 @@ $("searchCustomerDocsBtn").onclick=async()=>{
    details.push("आवेदन तारीख / Application Date: "+showValue(d.application_date));
    details.push("Sub Registrar Office: "+showValue(d.sub_registrar_office||d.sub_office));
    details.push("अन्य विवरण / Other Details: "+showValue(d.other_details||d.notes));
-   let statusText=d.status?statusLabel(d.status):"—";
-   if(String(d.status||"").toLowerCase().includes("delivered")&&d.delivery_recipient_name){
-    statusText+=" · दस्तावेज प्राप्तकर्ता / Delivered to: "+d.delivery_recipient_name;
-   }
-   details.push("स्थिति / Status: "+statusText);
    details.forEach(line=>{const row=document.createElement("p");row.style.margin="5px 0";row.textContent=line;meta.append(row);});
+
    const openReq=document.createElement("button");openReq.textContent="दस्तावेज खोलें / Open Document";
    const area=document.createElement("div");area.className="portal-result hidden";
    const readyStatuses=["Document Available at Office / Ready for Collection","Document Delivered","Document Delivered / ग्राहक को सुपुर्द"];
@@ -757,12 +784,13 @@ $("searchCustomerDocsBtn").onclick=async()=>{
      area.append(note,tokenInput,verify,status);openReq.textContent="Request भेज दी गई";
     }catch(e){openReq.disabled=false;openReq.textContent="दस्तावेज खोलें / Open Document";alert("Token Request नहीं भेजी गई: "+errorText(e));}
    };
-   card.append(title,meta,openReq,area);out.append(card);
-  });
+   card.append(title,statusBanner,meta,openReq,area);out.append(card);
+  }
  }catch(e){out.textContent="खोज अभी उपलब्ध नहीं है: "+errorText(e)+". Supabase में customer-document-search Edge Function deploy होना जरूरी है.";}
  finally{b.disabled=false;}
 };
-async function loadTokenRequests(){const box=$("tokenRequestsList"),approvedBox=$("approvedTokenRequestsList");box.textContent="Requests लोड हो रही हैं...";if(approvedBox)approvedBox.textContent="लोड हो रहा है...";const {data,error}=await db.from("document_access_requests").select("id,customer_name,customer_mobile,document_id,document_title,status,created_at,approved_at,expires_at,used_at").in("status",["pending","approved","used"]).order("created_at",{ascending:false});if(error){box.textContent="Request सूची उपलब्ध नहीं: "+error.message;return;}const rows=data||[],pending=rows.filter(r=>r.status==="pending"),issued=rows.filter(r=>r.status!=="pending");if(!pending.length)box.textContent="कोई Pending Request नहीं है।";else{box.replaceChildren();pending.forEach(r=>{const card=document.createElement("div");card.className="item";const info=document.createElement("div");info.textContent=`${r.customer_name||"ग्राहक"} · ${r.customer_mobile||""} · ${r.document_title||r.document_id} · ${new Date(r.created_at).toLocaleString("en-IN")}`;const btn=document.createElement("button");btn.type="button";btn.textContent="6 Digit Token Generate करें";btn.onclick=async(ev)=>{ev.preventDefault();ev.stopPropagation();btn.disabled=true;try{const {data:res,error:err}=await db.functions.invoke("customer-document-approve",{body:{request_id:r.id}});if(err)throw err;if(!res?.success||!/^\d{6}$/.test(res.token||""))throw new Error(res?.error||"6 digit token response नहीं मिला");const result=document.createElement("div");result.className="portal-result";result.innerHTML=`<b>Token: <span class="portal-token">${esc(res.token)}</span></b><br>Expiry: ${new Date(res.expires_at||Date.now()+600000).toLocaleString("en-IN")}<br><button type="button" class="secondary" data-copy-issued-token>Copy Token</button>`;result.querySelector("[data-copy-issued-token]").onclick=async()=>{try{await navigator.clipboard.writeText(res.token);alert("Token Copy हो गया।");}catch(_){alert("Token: "+res.token);}};const wa=document.createElement("button");wa.type="button";wa.className="secondary";wa.textContent="WhatsApp Share";wa.onclick=()=>{const text=encodeURIComponent(`आपके दस्तावेज के लिए 6 अंकों का Token: ${res.token}\nयह Token 10 मिनट तक मान्य है। इसे केवल संबंधित दस्तावेज के लिए उपयोग करें।`);window.open(`https://wa.me/?text=${text}`,"_blank","noopener");};result.append(wa);card.append(result);btn.textContent="Token जारी हो गया";btn.disabled=true;}catch(e){btn.disabled=false;alert("Token जारी नहीं हुआ: "+errorText(e));}};card.append(info,btn);box.append(card);});}if(approvedBox){approvedBox.innerHTML=issued.length?issued.map(r=>`<div class="item"><b>${esc(r.customer_name||"ग्राहक")}</b> · ${esc(r.customer_mobile||"")}<br>${esc(r.document_title||r.document_id)}<br><span class="status">${esc(r.status)}</span> · जारी: ${r.approved_at?new Date(r.approved_at).toLocaleString("en-IN"):"—"} · Expiry: ${r.expires_at?new Date(r.expires_at).toLocaleString("en-IN"):"—"}${r.used_at?" · Used: "+new Date(r.used_at).toLocaleString("en-IN"):""}<br><small>Token hash सुरक्षा के कारण यहाँ से मूल 6-digit Token नहीं दिखाया जा सकता।</small></div>`).join(""):"अभी कोई जारी Token नहीं है।";}}
+async function loadTokenRequests(){const box=$("tokenRequestsList"),approvedBox=$("approvedTokenRequestsList");box.textContent="Requests लोड हो रही हैं...";if(approvedBox)approvedBox.textContent="लोड हो रहा है...";const {data,error}=await db.from("document_access_requests").select("id,customer_name,customer_mobile,document_id,document_title,status,created_at,approved_at,expires_at,used_at").in("status",["pending","approved","used"]).order("created_at",{ascending:false});if(error){box.textContent="Request सूची उपलब्ध नहीं: "+error.message;return;}const rows=data||[],pending=rows.filter(r=>r.status==="pending"),issued=rows.filter(r=>r.status!=="pending");if(!pending.length)box.textContent="कोई Pending Request नहीं है।";else{box.replaceChildren();pending.forEach(r=>{const card=document.createElement("div");card.className="item";const info=document.createElement("div");info.textContent=`${r.customer_name||"ग्राहक"} · ${r.customer_mobile||""} · ${r.document_title||r.document_id} · ${new Date(r.created_at).toLocaleString("en-IN")}`;const btn=document.createElement("button");btn.type="button";btn.textContent="6 Digit Token Generate करें";btn.onclick=async(ev)=>{ev.preventDefault();ev.stopPropagation();btn.disabled=true;try{const {data:res,error:err}=await db.functions.invoke("customer-document-approve",{body:{request_id:r.id}});if(err)throw err;if(!res?.success||!/^\d{6}$/.test(res.token||""))throw new Error(res?.error||"6 digit token response नहीं मिला");const result=document.createElement("div");result.className="portal-result";result.innerHTML=`<b>Token: <span class="portal-token">${esc(res.token)}</span></b><br>Expiry: ${new Date(res.expires_at||Date.now()+600000).toLocaleString("en-IN")}<br><button type="button" class="secondary" data-copy-issued-token>Copy Token</button>`;result.querySelector("[data-copy-issued-token]").onclick=async()=>{try{await navigator.clipboard.writeText(res.token);alert("Token Copy हो गया।");}catch(_){alert("Token: "+res.token);}};const wa=document.createElement("button");wa.type="button";wa.className="secondary";wa.textContent="WhatsApp Share";wa.onclick=()=>{const text=encodeURIComponent(`आपके दस्तावेज के लिए 6 अंकों का Token: ${res.token}
+यह Token 10 मिनट तक मान्य है। इसे केवल संबंधित दस्तावेज के लिए उपयोग करें।`);window.open(`https://wa.me/?text=${text}`,"_blank","noopener");};result.append(wa);card.append(result);btn.textContent="Token जारी हो गया";btn.disabled=true;}catch(e){btn.disabled=false;alert("Token जारी नहीं हुआ: "+errorText(e));}};card.append(info,btn);box.append(card);});}if(approvedBox){approvedBox.innerHTML=issued.length?issued.map(r=>`<div class="item"><b>${esc(r.customer_name||"ग्राहक")}</b> · ${esc(r.customer_mobile||"")}<br>${esc(r.document_title||r.document_id)}<br><span class="status">${esc(r.status)}</span> · जारी: ${r.approved_at?new Date(r.approved_at).toLocaleString("en-IN"):"—"} · Expiry: ${r.expires_at?new Date(r.expires_at).toLocaleString("en-IN"):"—"}${r.used_at?" · Used: "+new Date(r.used_at).toLocaleString("en-IN"):""}<br><small>Token hash सुरक्षा के कारण यहाँ से मूल 6-digit Token नहीं दिखाया जा सकता।</small></div>`).join(""):"अभी कोई जारी Token नहीं है।";}}
 $("refreshTokenRequestsBtn")?.addEventListener("click",loadTokenRequests);
 const _refreshAll=refreshAll;refreshAll=async()=>{await _refreshAll();await loadTokenRequests();};
 
@@ -880,6 +908,38 @@ $("printMonthlyReportBtn")?.addEventListener("click",()=>{
 });
 const _refreshAllWithReport=refreshAll;
 refreshAll=async()=>{await _refreshAllWithReport();await renderMonthlyReport();};
+
+// Android APK Download Button & Capacitor Native App Detection
+const APK_DOWNLOAD_URL = ""; // जब APK बन जाए तो यहाँ GitHub Release का सीधा लिंक डालें (जैसे: "https://github.com/.../app-release.apk")
+
+function setupApkDownloadButton() {
+ const box = $("apkDownloadBox");
+ const btn = $("downloadApkBtn");
+ if (!box || !btn) return;
+
+ // यदि यह Android App (Capacitor) के अंदर खुल रहा है, तो डाउनलोड बटन छिपा दें
+ const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+ if (isNativeApp) {
+  box.classList.add("hidden");
+  return;
+ }
+
+ btn.onclick = () => {
+  if (!APK_DOWNLOAD_URL) {
+   alert("Android App (APK) जल्द ही उपलब्ध होगा। अभी आप इस पोर्टल को सीधे ब्राउज़र में उपयोग कर सकते हैं।\n\nAndroid App (APK) will be available soon.");
+   return;
+  }
+  const a = document.createElement("a");
+  a.href = APK_DOWNLOAD_URL;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.download = "Shiv-Advocate-Portal.apk";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+ };
+}
+setupApkDownloadButton();
 
 // Bilingual text toggle for all explicitly tagged customer-facing labels and buttons.
 function applyPortalLanguage(){document.querySelectorAll("[data-hi][data-en]").forEach(el=>{el.textContent=english?el.dataset.en:el.dataset.hi;});}
