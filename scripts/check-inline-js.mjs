@@ -7,7 +7,7 @@ let checked = 0;
 for (const [, attrs, source] of blocks) {
   if (/\bsrc\s*=|\btype\s*=\s*["']module["']/i.test(attrs)) continue;
   if (!source.trim()) continue;
-  new vm.Script(source, { filename: \`index.html:inline-script-\${++checked}\` });
+  new vm.Script(source, { filename: "index.html:inline-script-" + (++checked) });
 }
 if (!checked) throw new Error("No inline JavaScript blocks found to validate.");
-console.log(\`Validated \${checked} inline JavaScript block(s).\`);
+console.log("Validated " + checked + " inline JavaScript block(s).");
