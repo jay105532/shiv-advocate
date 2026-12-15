@@ -126,7 +126,6 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
 <section class="card hidden" id="mfaBox"><h2>Google Authenticator Verification</h2><p>अपने Authenticator ऐप का 6 अंकों का कोड डालें।</p>
 <input id="totp" inputmode="numeric" maxlength="6" placeholder="6 digit code"><button id="verifyBtn">Verify Code</button></section>
 <section id="dashboard" class="hidden">
-<div class="card hidden" id="sessionWarning" role="alert" style="border:2px solid #d97706;background:#fff7ed"><div class="row"><div><strong>Session ending soon</strong><div class="small">For security, you will be logged out in 5 minutes. Select Continue Session to stay signed in for another hour.</div></div><button type="button" id="continueSessionBtn">Continue Session</button></div></div>
 <div class="card">
 <div class="admin-office-banner">
  <div class="admin-office-banner-grid">
@@ -301,19 +300,26 @@ $("paymentDate").value=today();if($("initialPaymentDate"))$("initialPaymentDate"
 $("loginBtn").onclick=login;$("verifyBtn").onclick=verifyMFA;$("logoutBtn").onclick=logout;
 async function login(){msg("Login हो रहा है...");const {error}=await db.auth.signInWithPassword({email:val("email"),password:$("password").value});if(error){msg("Login Error: "+error.message);return;}await startMFA();}
 async function startMFA(){const {data,error}=await db.auth.mfa.listFactors();if(error){msg(error.message);return;}const f=data.totp||[];if(!f.length){msg("Admin खाते में TOTP factor नहीं मिला।");return;}factorId=f[0].id;const r=await db.auth.mfa.challenge({factorId});if(r.error){msg(r.error.message);return;}challengeId=r.data.id;$("loginBox").classList.add("hidden");$("mfaBox").classList.remove("hidden");msg("Authenticator code दर्ज करें।");}
-const ADMIN_SESSION_KEY="shiv_admin_session_expires_at";
-const ADMIN_SESSION_LIMIT_MS=60*60*1000;
-const ADMIN_SESSION_WARNING_MS=5*60*1000;
-let adminExpiryTimer=null,adminWarningTimer=null;
-function clearAdminExpiryTimer(){if(adminExpiryTimer){clearTimeout(adminExpiryTimer);adminExpiryTimer=null;}if(adminWarningTimer){clearTimeout(adminWarningTimer);adminWarningTimer=null;}}
-function startAdminSessionLimit(){const expiresAt=Date.now()+ADMIN_SESSION_LIMIT_MS;localStorage.setItem(ADMIN_SESSION_KEY,String(expiresAt));scheduleAdminAutoLogout(expiresAt);}
-function continueAdminSession(){const { } = {};const expiresAt=Date.now()+ADMIN_SESSION_LIMIT_MS;localStorage.setItem(ADMIN_SESSION_KEY,String(expiresAt));scheduleAdminAutoLogout(expiresAt);$("sessionWarning")?.classList.add("hidden");msg("Session extended. You will be logged out after one hour unless you continue again.");}
-function scheduleAdminAutoLogout(expiresAt){clearAdminExpiryTimer();const remaining=Number(expiresAt)-Date.now();if(!Number.isFinite(remaining)||remaining<=0){logout(true);return;}const warningIn=remaining-ADMIN_SESSION_WARNING_MS;if(warningIn>0){adminWarningTimer=setTimeout(()=>$("sessionWarning")?.classList.remove("hidden"),warningIn);}else{$("sessionWarning")?.classList.remove("hidden");}adminExpiryTimer=setTimeout(()=>logout(true),remaining);}
-async function enforceAdminSessionLimit(){const {data}=await db.auth.getSession();if(!data?.session)return false;let expiresAt=Number(localStorage.getItem(ADMIN_SESSION_KEY)||0);if(!expiresAt){expiresAt=Date.now()+ADMIN_SESSION_LIMIT_MS;localStorage.setItem(ADMIN_SESSION_KEY,String(expiresAt));}if(expiresAt<=Date.now()){await logout(true);return false;}scheduleAdminAutoLogout(expiresAt);return true;}
-window.addEventListener("storage",ev=>{if(ev.key===ADMIN_SESSION_KEY){const expiry=Number(ev.newValue||0);if(!expiry||expiry<=Date.now())logout(true);else{scheduleAdminAutoLogout(expiry);$("sessionWarning")?.classList.add("hidden");}}});
-$("continueSessionBtn").onclick=continueAdminSession;
-async function verifyMFA(){const code=val("totp");if(!/^\d{6}$/.test(code)){msg("6 अंकों का सही कोड डालें।");return;}const {error}=await db.auth.mfa.verify({factorId,challengeId,code});if(error){msg("Verification Error: "+error.message);return;}const {data}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(data.currentLevel!=="aal2"){msg("MFA पूरा नहीं हुआ।");return;}startAdminSessionLimit();$("mfaBox").classList.add("hidden");$("dashboard").classList.remove("hidden");setTab("overviewTab");msg("Admin Login सफल। यह Admin Session एक घंटे बाद अपने-आप समाप्त हो जाएगा।");await refreshAll();}
-async function logout(automatic=false){clearAdminExpiryTimer();localStorage.removeItem(ADMIN_SESSION_KEY);await db.auth.signOut();if(automatic)alert("Your Admin session has expired after one hour. Please log in again.");location.reload();}
+// Do not force local one-hour logout. Supabase server-side expiry/revocation still applies.
+async function enforceAdminSessionLimit(){
+ const {data,error}=await db.auth.getSession();
+ if(error){console.warn("Unable to restore admin session:",error.message);return false;}
+ return !!data?.session;
+}
+async function verifyMFA(){
+ const code=val("totp");
+ if(!/^\\d{6}$/.test(code)){msg("6 अंकों का सही कोड डालें।");return;}
+ const {error}=await db.auth.mfa.verify({factorId,challengeId,code});
+ if(error){msg("Verification Error: "+error.message);return;}
+ const {data}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(data.currentLevel!=="aal2"){msg("MFA पूरा नहीं हुआ।");return;}
+ $("mfaBox").classList.add("hidden");$("dashboard").classList.remove("hidden");
+ setTab("overviewTab");msg("Admin Login सफल।");await refreshAll();
+}
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
 function setTab(id){document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));}
 const registrationNumberAllowedStatuses=["Registered – Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
 function syncRegistrationInput(){
