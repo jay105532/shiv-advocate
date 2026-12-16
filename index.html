@@ -311,8 +311,8 @@ async function showAdminDashboard(){
  if(window.NativeAppLock?.isNative())await window.NativeAppLock.markSession();else armAdminSessionTimer();$("dashboard").classList.remove("hidden");setTab("overviewTab");msg("Admin Login सफल।");await refreshAll();
 }
 async function verifyMFA(){
- const code=val("totp").replace(/\\D/g,"");
- if(!/^\\d{6}$/.test(code)){msg("6 अंकों का सही कोड डालें।");return;}
+ const code=val("totp").replace(/\D/g,"");
+ if(!/^\d{6}$/.test(code)){msg("6 अंकों का सही कोड डालें।");return;}
  const {data:factors,error:listError}=await db.auth.mfa.listFactors();if(listError){msg("MFA Factor Error: "+listError.message);return;}
  const fresh=(factors?.totp||[]).find(x=>x.id===factorId&&x.status==="verified");if(!fresh){msg("Verified TOTP factor नहीं मिला। दोबारा Login करें।");return;}
  const challenge=await db.auth.mfa.challenge({factorId:fresh.id});if(challenge.error){msg("नया MFA Challenge नहीं बन पाया: "+challenge.error.message);return;}
@@ -324,7 +324,7 @@ async function verifyMFA(){
 }
 async function saveNativeMpin(){
  const pin=val("newMpin"),confirmPin=val("confirmMpin");
- if(!/^\\d{4}$/.test(pin)){msg("MPIN ठीक 4 अंकों का होना चाहिए।");return;}
+ if(!/^\d{4}$/.test(pin)){msg("MPIN ठीक 4 अंकों का होना चाहिए।");return;}
  if(pin!==confirmPin){msg("दोनों MPIN एक जैसे नहीं हैं।");return;}
  try{
   await window.NativeAppLock.configure(pin);
@@ -737,7 +737,7 @@ $("searchCustomerDocsBtn").onclick=async()=>{
    const showValue=value=>(value===undefined||value===null||String(value).trim()==="")?"—":String(value);
    const details=[];
    // Party names originate from case_parties.full_name. Read the supported response aliases.
-   const partyRows=Array.isArray(d.parties)?d.parties:(Array.isArray(d.case_parties)?d.case_parties:[]);
+   const partyRows=[...(Array.isArray(d.parties)?d.parties:[]),...(Array.isArray(d.case_parties)?d.case_parties:[])];
    let partyNamesRaw=d.party_names||d.partyName||d.partyNames||d.party_name||d._partyNames||
     partyRows.map(p=>p?.full_name||p?.party_name||p?.name||"").filter(Boolean).join(", ");
    // Android fallback: read party names directly when the search function omits them.
