@@ -10,7 +10,7 @@ const SESSION_KEY = "admin_session_started_v1";
 const SESSION_TTL = 60 * 60 * 1000;
 
 async function derive(pin, salt) {
-  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(`${salt}:${pin}`), { name: "SHA-256" }, false, ["digest"]);
+  const material = new TextEncoder().encode(`${salt}:${pin}`);
   const bits = await crypto.subtle.digest("SHA-256", material);
   return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, "0")).join("");
 }
