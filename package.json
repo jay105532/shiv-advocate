@@ -9,7 +9,9 @@
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3",
-    "@otakit/capacitor-updater": "latest"
+    "@otakit/capacitor-updater": "latest",
+    "@aparajita/capacitor-biometric-auth": "9.1.2",
+    "@aparajita/capacitor-secure-storage": "7.1.6"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
