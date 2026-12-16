@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shiv Advocate & Associates — Office & Customer Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -74,6 +74,7 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
 .admin-office-banner .banner-adv-box{background:rgba(255,255,255,.10);border:1px solid rgba(198,155,69,.4);border-radius:8px;padding:8px 10px}
 .admin-office-banner .banner-adv-box b{color:#f6d98e;display:block;font-size:13.5px}
 @media(max-width:750px){.admin-office-banner-grid{grid-template-columns:1fr}.admin-office-banner .banner-advs{grid-template-columns:1fr}}
+@media(max-width:900px){body{padding-bottom:calc(12px + env(safe-area-inset-bottom));}header{padding-top:calc(18px + env(safe-area-inset-top));padding-left:12px;padding-right:12px}.header-top-bar{padding-top:8px;margin-top:4px;gap:7px}.header-top-bar button{margin-top:4px!important;margin-bottom:4px!important}main{padding-bottom:env(safe-area-inset-bottom)}}
 </style></head>
 <body>
 <header>
@@ -125,8 +126,8 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
 <button id="loginBtn">Login</button></section>
 <section class="card hidden" id="mfaBox"><h2>Google Authenticator Verification</h2><p>अपने Authenticator ऐप का 6 अंकों का कोड डालें।</p>
 <input id="totp" inputmode="numeric" maxlength="6" placeholder="6 digit code"><button id="verifyBtn">Verify Code</button></section>
-<section class="card hidden" id="mpinSetupBox"><h2>6-Digit MPIN सेट करें</h2><p>पहली बार Google Authenticator सत्यापन के बाद ऐप खोलने के लिए 6 अंकों का MPIN बनाएं।</p><input id="newMpin" type="password" inputmode="numeric" maxlength="6" placeholder="नया 6 अंकों का MPIN"><input id="confirmMpin" type="password" inputmode="numeric" maxlength="6" placeholder="MPIN दोबारा दर्ज करें"><button id="saveMpinBtn">MPIN सुरक्षित करें</button></section>
-<section class="card hidden" id="mpinUnlockBox"><h2>Admin Unlock</h2><p>MPIN या उपलब्ध होने पर Fingerprint से खोलें।</p><input id="unlockMpin" type="password" inputmode="numeric" maxlength="6" placeholder="6 अंकों का MPIN"><button id="unlockMpinBtn">MPIN से खोलें</button><button id="unlockBioBtn" class="secondary hidden">Fingerprint से खोलें</button><button id="backToLoginBtn" class="secondary">Email + Password से Login</button></section>
+<section class="card hidden" id="mpinSetupBox"><h2>Quick Unlock (वैकल्पिक)</h2><p>इस फोन पर 4 अंकों का MPIN और उपलब्ध होने पर Fingerprint सेट करें। चाहें तो Skip करके सामान्य लॉगिन जारी रखें।</p><input id="newMpin" type="password" inputmode="numeric" maxlength="4" placeholder="नया 4 अंकों का MPIN"><input id="confirmMpin" type="password" inputmode="numeric" maxlength="4" placeholder="MPIN दोबारा दर्ज करें"><button id="saveMpinBtn">MPIN सुरक्षित करें</button><button id="skipMpinBtn" type="button" class="secondary">अभी नहीं / Skip</button></section>
+<section class="card hidden" id="mpinUnlockBox"><h2>Admin Unlock</h2><p>MPIN या उपलब्ध होने पर Fingerprint से खोलें।</p><input id="unlockMpin" type="password" inputmode="numeric" maxlength="4" placeholder="4 अंकों का MPIN"><button id="unlockMpinBtn">MPIN से खोलें</button><button id="unlockBioBtn" class="secondary hidden">Fingerprint से खोलें</button><button id="backToLoginBtn" class="secondary">Email + Password से Login</button></section>
 <section id="dashboard" class="hidden">
 <div class="card">
 <div class="admin-office-banner">
@@ -274,8 +275,8 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
 <script>
 const SUPABASE_URL="https://cmpqknmyvsynoivbgvzd.supabase.co";
 const SUPABASE_KEY="sb_publishable_hR-kKWz-Zt9kkrlWd8C8dQ_Ay9oL3Bi";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let factorId=null,challengeId=null,customers=[],cases=[];
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+let factorId=null,challengeId=null,customers=[],cases=[],adminSessionTimer=null;
 const $=id=>document.getElementById(id);
 const msg=t=>{$("message").textContent=t;};
 function errorText(e){if(!e)return "Unknown error";if(typeof e==="string")return e;if(e.message)return e.message;try{return JSON.stringify(e);}catch(_){return String(e);}}
@@ -299,34 +300,31 @@ const placeholderMap={"ग्राहक का पूरा नाम":"Custom
 function translatePage(){const map=english?hiEn:enHi;document.querySelectorAll("h1,h2,h3,p,label,button,option,span").forEach(el=>{if(el.children.length===0){const t=el.textContent.trim();if(map[t])el.textContent=map[t];}});document.querySelectorAll("input,textarea").forEach(el=>{const t=el.placeholder;if(english&&placeholderMap[t])el.placeholder=placeholderMap[t];else if(!english){const rev=Object.fromEntries(Object.entries(placeholderMap).map(([a,b])=>[b,a]));if(rev[t])el.placeholder=rev[t];}});$("langToggle").textContent=english?"हिन्दी":"English";}
 $("langToggle").onclick=()=>{english=!english;translatePage();};
 $("paymentDate").value=today();if($("initialPaymentDate"))$("initialPaymentDate").value=today();
-$("loginBtn").onclick=login;$("verifyBtn").onclick=verifyMFA;$("logoutBtn").onclick=logout;$("saveMpinBtn").onclick=saveNativeMpin;$("unlockMpinBtn").onclick=unlockNativeAdmin;$("unlockBioBtn").onclick=tryBiometricUnlock;$("backToLoginBtn").onclick=()=>{$("mpinUnlockBox").classList.add("hidden");db.auth.signOut().finally(()=>$ ("loginBox").classList.remove("hidden"));};
-async function login(){msg("Login हो रहा है...");const {error}=await db.auth.signInWithPassword({email:val("email"),password:$("password").value});if(error){msg("Login Error: "+error.message);return;}await startMFA();}
-async function startMFA(){const {data,error}=await db.auth.mfa.listFactors();if(error){msg(error.message);return;}const f=data.totp||[];if(!f.length){msg("Admin खाते में TOTP factor नहीं मिला।");return;}factorId=f[0].id;const r=await db.auth.mfa.challenge({factorId});if(r.error){msg(r.error.message);return;}challengeId=r.data.id;$("loginBox").classList.add("hidden");$("mfaBox").classList.remove("hidden");msg("Authenticator code दर्ज करें।");}
+$("loginBtn").onclick=login;$("verifyBtn").onclick=verifyMFA;$("logoutBtn").onclick=logout;$("saveMpinBtn").onclick=saveNativeMpin;$("skipMpinBtn").onclick=skipNativeMpin;$("unlockMpinBtn").onclick=unlockNativeAdmin;$("unlockBioBtn").onclick=tryBiometricUnlock;$("backToLoginBtn").onclick=()=>{$("mpinUnlockBox").classList.add("hidden");db.auth.signOut().finally(()=>$ ("loginBox").classList.remove("hidden"));};
+async function login(){msg("Login हो रहा है...");clearTimeout(adminSessionTimer);factorId=null;challengeId=null;const old=await db.auth.getSession();if(old.data?.session){const cleared=await db.auth.signOut({scope:"local"});if(cleared.error){msg("पुराना अधूरा Login साफ़ नहीं हुआ: "+cleared.error.message);return;}}const {error}=await db.auth.signInWithPassword({email:val("email"),password:$("password").value});if(error){msg("Login Error: "+error.message);return;}await startMFA();}
+async function startMFA(){factorId=null;challengeId=null;const {data,error}=await db.auth.mfa.listFactors();if(error){msg(error.message);return;}const f=(data?.totp||[]).find(x=>x.status==="verified")||(data?.totp||[])[0];if(!f){msg("Admin खाते में TOTP factor नहीं मिला।");return;}factorId=f.id;const r=await db.auth.mfa.challenge({factorId});if(r.error){msg("MFA Challenge Error: "+r.error.message);return;}challengeId=r.data.id;$("loginBox").classList.add("hidden");$("mfaBox").classList.remove("hidden");$("totp").value="";msg("Authenticator code दर्ज करें।");}
 // Do not force local one-hour logout. Supabase server-side expiry/revocation still applies.
-async function enforceAdminSessionLimit(){
- const {data,error}=await db.auth.getSession();
- if(error){console.warn("Unable to restore admin session:",error.message);return false;}
- return !!data?.session;
-}
+async function enforceAdminSessionLimit(){const {data,error}=await db.auth.getSession();if(error||!data?.session)return false;if(window.NativeAppLock?.isNative()&&!(await window.NativeAppLock.isConfigured())&&await window.NativeAppLock.isSessionExpired()){await db.auth.signOut({scope:"local"});await window.NativeAppLock.clearSession();return false;}return !!data.session;}
+function armAdminSessionTimer(){clearTimeout(adminSessionTimer);if(window.NativeAppLock?.isNative())return;adminSessionTimer=setTimeout(async()=>{await db.auth.signOut({scope:"local"});location.reload();},3600000);}
 async function showAdminDashboard(){
  $("loginBox").classList.add("hidden");$("mfaBox").classList.add("hidden");$("mpinSetupBox").classList.add("hidden");$("mpinUnlockBox").classList.add("hidden");
- $("dashboard").classList.remove("hidden");setTab("overviewTab");msg("Admin Login सफल।");await refreshAll();
+ if(window.NativeAppLock?.isNative())await window.NativeAppLock.markSession();else armAdminSessionTimer();$("dashboard").classList.remove("hidden");setTab("overviewTab");msg("Admin Login सफल।");await refreshAll();
 }
 async function verifyMFA(){
- const code=val("totp");
+ const code=val("totp").replace(/\\D/g,"");
  if(!/^\\d{6}$/.test(code)){msg("6 अंकों का सही कोड डालें।");return;}
- const {error}=await db.auth.mfa.verify({factorId,challengeId,code});
- if(error){msg("Verification Error: "+error.message);return;}
- const {data}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
- if(data.currentLevel!=="aal2"){msg("MFA पूरा नहीं हुआ।");return;}
- if(window.NativeAppLock?.isNative() && !(await window.NativeAppLock.isConfigured())){
-  $("mfaBox").classList.add("hidden");$("mpinSetupBox").classList.remove("hidden");msg("अब ऐप के लिए 6 अंकों का MPIN सेट करें।");return;
- }
+ const {data:factors,error:listError}=await db.auth.mfa.listFactors();if(listError){msg("MFA Factor Error: "+listError.message);return;}
+ const fresh=(factors?.totp||[]).find(x=>x.id===factorId&&x.status==="verified");if(!fresh){msg("Verified TOTP factor नहीं मिला। दोबारा Login करें।");return;}
+ const challenge=await db.auth.mfa.challenge({factorId:fresh.id});if(challenge.error){msg("नया MFA Challenge नहीं बन पाया: "+challenge.error.message);return;}
+ factorId=fresh.id;challengeId=challenge.data.id;
+ const {error}=await db.auth.mfa.verify({factorId,challengeId,code});if(error){challengeId=null;msg("Verification Error: "+error.message);return;}
+ const {data}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(data.currentLevel!=="aal2"){msg("MFA पूरा नहीं हुआ।");return;}
+ if(window.NativeAppLock?.isNative()&&!(await window.NativeAppLock.isConfigured())){$("mfaBox").classList.add("hidden");$("mpinSetupBox").classList.remove("hidden");msg("वैकल्पिक Quick Unlock सेट करें या Skip करें।");return;}
  await showAdminDashboard();
 }
 async function saveNativeMpin(){
  const pin=val("newMpin"),confirmPin=val("confirmMpin");
- if(!/^\\d{6}$/.test(pin)){msg("MPIN ठीक 6 अंकों का होना चाहिए।");return;}
+ if(!/^\\d{4}$/.test(pin)){msg("MPIN ठीक 4 अंकों का होना चाहिए।");return;}
  if(pin!==confirmPin){msg("दोनों MPIN एक जैसे नहीं हैं।");return;}
  try{
   await window.NativeAppLock.configure(pin);
@@ -339,6 +337,7 @@ async function saveNativeMpin(){
   await showAdminDashboard();
  }catch(e){msg("MPIN सुरक्षित नहीं हो पाया: "+errorText(e));}
 }
+async function skipNativeMpin(){ $("mpinSetupBox").classList.add("hidden");await window.NativeAppLock.clearSession();await showAdminDashboard();}
 async function unlockNativeAdmin(){
  const {data,error}=await db.auth.getSession();
  if(error||!data?.session){$("mpinUnlockBox").classList.add("hidden");$("loginBox").classList.remove("hidden");msg("Session समाप्त है। Email + Password और Google Authenticator से दोबारा Login करें।");return;}
@@ -360,10 +359,7 @@ async function tryBiometricUnlock(){
   $("mpinUnlockBox").classList.add("hidden");await showAdminDashboard();
  }catch(e){msg("Fingerprint सत्यापन नहीं हुआ: "+errorText(e));}
 }
-async function logout(){
- await db.auth.signOut();
- location.reload();
-}
+async function logout(){clearTimeout(adminSessionTimer);await db.auth.signOut();if(window.NativeAppLock?.isNative())await window.NativeAppLock.clearSession();location.reload();}
 function setTab(id){document.querySelectorAll(".tabPanel").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));}
 const registrationNumberAllowedStatuses=["Registered – Signature Pending","Registration & Signature Completed","Document Available at Office / Ready for Collection","Document Delivered"];
 function syncRegistrationInput(){
@@ -745,7 +741,7 @@ $("searchCustomerDocsBtn").onclick=async()=>{
    let partyNamesRaw=d.party_names||d.partyName||d.partyNames||d.party_name||d._partyNames||
     partyRows.map(p=>p?.full_name||p?.party_name||p?.name||"").filter(Boolean).join(", ");
    // Android fallback: read party names directly when the search function omits them.
-   const targetCaseId=d.case_id||d.work_case_id;
+   const targetCaseId=d.case_id||d.work_case_id||d.case?.id||d.id;
    if((!partyNamesRaw||!String(partyNamesRaw).trim())&&targetCaseId){
     const {data:casePartyRows,error:casePartyError}=await db.from("case_parties").select("full_name").eq("case_id",targetCaseId);
     if(casePartyError)console.warn("Customer portal party-name fallback failed:",casePartyError.message);
@@ -956,7 +952,7 @@ applyPortalLanguage();
 translatePage();
 
 </script>
-<script type="module" src="./src/native-lock.js"></script>
+<script type="module" src="./src/native-lock.js"></script><script type="module">import {Capacitor} from "@capacitor/core";if(Capacitor.isNativePlatform()){const box=document.getElementById("apkDownloadBox");if(box)box.classList.add("hidden");}</script>
 <script type="module" src="./src/ota-ready.js"></script>
 <script>
 if (!/^capacitor:/.test(window.location.protocol) && "serviceWorker" in navigator) {
