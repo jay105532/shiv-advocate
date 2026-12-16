@@ -43,14 +43,14 @@ const NativeAppLock = {
     if (!NATIVE) return false;
     const result = await BiometricAuth.checkBiometry();
     if (!result.strongBiometryIsAvailable) return false;
-    await BiometricAuth.authenticate({ reason: "Shiv Advocate Admin unlock", title: "Fingerprint से Admin खोलें", subtitle: "MPIN के विकल्प के रूप में" });
+    await BiometricAuth.authenticate({ reason: "Shiv Advocate Admin unlock", androidTitle: "Fingerprint से Admin खोलें", androidSubtitle: "MPIN के विकल्प के रूप में" });
     await write(BIO_KEY, "true");
     return true;
   },
   async biometricEnabled() { return NATIVE && (await read(BIO_KEY)) === "true"; },
   async unlockWithBiometric() {
     if (!(await this.biometricEnabled()) || !(await this.biometricAvailable())) return false;
-    await BiometricAuth.authenticate({ reason: "Admin Dashboard unlock", title: "Fingerprint verification" });
+    await BiometricAuth.authenticate({ reason: "Admin Dashboard unlock", androidTitle: "Fingerprint verification" });
     return true;
   },
   async clear() {
