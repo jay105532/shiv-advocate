@@ -20,13 +20,13 @@ const NativeAppLock = {
   isNative: () => NATIVE,
   async isConfigured() { return NATIVE && !!(await read(HASH_KEY)); },
   async configure(pin) {
-    if (!NATIVE || !/^\\d{4}$/.test(pin)) throw new Error("MPIN ठीक 4 अंकों का होना चाहिए।");
+    if (!NATIVE || !/^\d{4}$/.test(pin)) throw new Error("MPIN ठीक 4 अंकों का होना चाहिए।");
     const salt = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
     await write(SALT_KEY, salt);
     await write(HASH_KEY, await derive(pin, salt));
   },
   async verifyPin(pin) {
-    if (!NATIVE || !/^\\d{4}$/.test(pin)) return false;
+    if (!NATIVE || !/^\d{4}$/.test(pin)) return false;
     const salt = await read(SALT_KEY), expected = await read(HASH_KEY);
     return !!salt && !!expected && (await derive(pin, salt)) === expected;
   },
