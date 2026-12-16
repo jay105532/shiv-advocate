@@ -1,0 +1,22 @@
+{
+  "name": "shiv-advocate-associates",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/check-inline-js.mjs && vite build && node scripts/copy-assets.mjs",
+    "cap:sync": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3",
+    "@otakit/capacitor-updater": "latest",
+    "@aparajita/capacitor-biometric-auth": "9.1.2",
+    "@aparajita/capacitor-secure-storage": "7.1.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/android": "^7.4.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.4.1"
+  }
+}
