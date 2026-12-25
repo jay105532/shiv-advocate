@@ -416,17 +416,20 @@ async function renderOverview(){
  const totalFees=cases.reduce((a,c)=>a+Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0),0);
  const paid=cases.reduce((a,c)=>a+Number(c._paid||0),0);
  const dueCases=cases.map(c=>({...c,_total:Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0),_due:Math.max(0,Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0)-Number(c._paid||0))})).filter(c=>c._due>0).sort((a,b)=>b._due-a._due);
- const undelivered=cases.filter(c=>c.status!=="Document Delivered");
+ const undelivered=cases.filter(c=>c.status==="Document Available at Office / Ready for Collection");
  const pending=cases.filter(c=>c.status!=="Document Delivered"&&c.status!=="Document Available at Office / Ready for Collection");
  $("ovCustomers").textContent=customers.length;$("ovCases").textContent=cases.length;$("ovPendingCases").textContent=pending.length;$("ovUndelivered").textContent=undelivered.length;
  $("ovTotalFees").textContent=moneyINR(totalFees);$("ovPaid").textContent=moneyINR(paid);$("ovDue").textContent=moneyINR(Math.max(0,totalFees-paid));
  const tokenCount=await db.from("document_access_requests").select("id",{count:"exact",head:true}).eq("status","pending");$("ovTokenRequests").textContent=tokenCount.error?"—":String(tokenCount.count||0);
  const statusNames=STATUS_VALUES;
- $("ovStatusSummary").innerHTML=statusNames.map(st=>`<div class="item"><span>${esc(statusLabel(st))}</span><b style="float:right">${cases.filter(c=>c.status===st).length}</b></div>`).join("");
+ $("ovStatusSummary").innerHTML=statusNames.map(st=>`<button type="button" class="item" data-status-filter="${esc(st)}" style="display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid #dbe3ee;margin:5px 0"><span>${esc(statusLabel(st))}</span><b style="float:right">${cases.filter(c=>c.status===st).length}</b></button>`).join("");
+ $("ovStatusSummary").querySelectorAll("[data-status-filter]").forEach(b=>b.onclick=()=>showStatusCases(b.dataset.statusFilter));
  $("ovDueList").innerHTML=dueCases.length?dueCases.slice(0,6).map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")}</b><div>${esc(c.document_name||c.work_type||"केस")} · <strong style="color:#b91c1c">${moneyINR(c._due)}</strong></div></div>`).join(""):'कोई बाकी भुगतान दर्ज नहीं है।';
- $("ovDeliveryList").innerHTML=undelivered.length?undelivered.slice(0,6).map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")}</b><div>${esc(c.document_name||c.work_type||"दस्तावेज")} · ${esc(statusLabel(c.status||"—"))}</div></div>`).join(""):'सभी दर्ज केस Delivered हैं।';
+ $("ovDeliveryList").innerHTML=undelivered.length?undelivered.map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")}</b><div>${esc(c.document_name||c.work_type||"दस्तावेज")} · ${esc(c.customers?.mobile||"")}</div><button type="button" class="secondary" data-ready-case="${c.id}">केस खोलें</button></div>`).join(""):'कार्यालय में उपलब्ध कोई दस्तावेज नहीं है।';
+ $("ovDeliveryList").querySelectorAll("[data-ready-case]").forEach(b=>b.onclick=()=>{setTab("casesTab");const c=cases.find(x=>x.id===b.dataset.readyCase);if(c){$("caseCustomer").value=c.customer_id;renderCases();}});
  $("ovRecentCustomers").innerHTML=customers.length?customers.slice(0,6).map(c=>`<div class="item"><b>${esc(c.full_name)}</b><div>${esc(c.mobile||"")}</div></div>`).join(""):'अभी कोई ग्राहक नहीं है।';
 }
+function showStatusCases(status){const list=cases.filter(c=>normalizeStatus(c.status)===normalizeStatus(status));setTab("casesTab");$("caseListCard").classList.remove("hidden");$("caseList").innerHTML=`<h3>${esc(statusLabel(status))} — ${list.length} केस</h3>`+(list.length?list.map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")} · ${esc(c.document_name||c.work_type||"केस")}</b><div class="small muted">${esc(c.customers?.mobile||"")}</div><select data-filter-status="${c.id}">${STATUS_VALUES.map(st=>`<option value="${st}" ${st===c.status?"selected":""}>${esc(statusLabel(st))}</option>`).join("")}</select><button type="button" class="secondary" data-filter-save="${c.id}">स्थिति अपडेट करें</button></div>`).join(""):"इस स्थिति में कोई केस नहीं है।"}`;$("caseList").querySelectorAll("[data-filter-save]").forEach(b=>b.onclick=async()=>{const id=b.dataset.filterSave,st=$("caseList").querySelector(`[data-filter-status="${id}"]`).value;const c=cases.find(x=>x.id===id);if(st==="Document Delivered"){msg("डिलीवरी के लिए केस सूची में सामान्य स्थिति अपडेट बटन से आवश्यक Registration और Delivery विवरण भरें।");return;}const {error}=await db.from("work_cases").update({status:st}).eq("id",id);if(error){msg("स्थिति अपडेट नहीं हुई: "+error.message);return;}await loadCases();showStatusCases(st);});}
 function renderCases(){
  const box=$("caseList"); if(!box)return;
  const selectedCustomerId=val("caseCustomer");
@@ -607,6 +610,11 @@ async function updateStatus(id,fromProfile=false){
    if(!upd.registration_number){msg("इस स्थिति में Registration Number भरना जरूरी है।");return;}
  }
  if(status==="Document Delivered"){
+   const registrationDate=prompt("Registration Date YYYY-MM-DD (जरूरी):",c.registration_date||"");
+   if(!registrationDate||!/\\d{4}-\\d{2}-\\d{2}/.test(registrationDate)){msg("Registration Date जरूरी है। स्थिति नहीं बदली गई।");return;}
+   const registrationNumber=prompt("Registration Number (जरूरी):",c.registration_number||"");
+   if(!registrationNumber||!registrationNumber.trim()){msg("Registration Number जरूरी है। स्थिति नहीं बदली गई।");return;}
+   upd.registration_date=registrationDate;upd.registration_number=registrationNumber.trim();
    const name=prompt("दस्तावेज किस व्यक्ति को दिया? प्राप्तकर्ता का पूरा नाम (जरूरी):",c.delivery_recipient_name||"");
    if(!name||!name.trim()){msg("प्राप्तकर्ता का नाम जरूरी है। स्थिति नहीं बदली गई।");return;}
    const mobile=prompt("प्राप्तकर्ता का मोबाइल नंबर (जरूरी):",c.delivery_recipient_mobile||"");
