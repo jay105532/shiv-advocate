@@ -189,7 +189,7 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
    <div class="stat-card"><div class="stat-label">टोकन अनुरोध (Pending)</div><div class="stat-value" id="ovTokenRequests">—</div></div>
   </div>
   <div class="overview-columns">
-   <div class="overview-panel"><h3>काम की स्थिति</h3><div id="ovStatusSummary" class="small muted">लोड हो रहा है...</div><button class="secondary overview-link" data-go-tab="casesTab">सभी केस देखें</button></div>
+   <div class="overview-panel"><h3>काम की स्थिति</h3><div id="ovStatusSummary" class="small muted">लोड हो रहा है...</div><div id="ovStatusCases" class="small"></div><button class="secondary overview-link" data-go-tab="casesTab">सभी केस देखें</button></div>
    <div class="overview-panel"><h3>बाकी भुगतान वाले ग्राहक / केस</h3><div id="ovDueList" class="small muted">लोड हो रहा है...</div><button class="secondary overview-link" data-go-tab="paymentsTab">भुगतान खोलें</button></div>
    <div class="overview-panel"><h3>डिलीवरी बाकी दस्तावेज</h3><div id="ovDeliveryList" class="small muted">लोड हो रहा है...</div><button class="secondary overview-link" data-go-tab="casesTab">केस सूची खोलें</button></div>
    <div class="overview-panel"><h3>हाल के ग्राहक</h3><div id="ovRecentCustomers" class="small muted">लोड हो रहा है...</div><button class="secondary overview-link" data-go-tab="customersTab">ग्राहक सूची खोलें</button></div>
@@ -402,16 +402,47 @@ async function renderOverview(){
  const totalFees=cases.reduce((a,c)=>a+Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0),0);
  const paid=cases.reduce((a,c)=>a+Number(c._paid||0),0);
  const dueCases=cases.map(c=>({...c,_total:Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0),_due:Math.max(0,Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0)-Number(c._paid||0))})).filter(c=>c._due>0).sort((a,b)=>b._due-a._due);
- const undelivered=cases.filter(c=>c.status!=="Document Delivered");
+ const undelivered=cases.filter(c=>c.status==="Document Available at Office / Ready for Collection");
  const pending=cases.filter(c=>c.status!=="Document Delivered"&&c.status!=="Document Available at Office / Ready for Collection");
  $("ovCustomers").textContent=customers.length;$("ovCases").textContent=cases.length;$("ovPendingCases").textContent=pending.length;$("ovUndelivered").textContent=undelivered.length;
  $("ovTotalFees").textContent=moneyINR(totalFees);$("ovPaid").textContent=moneyINR(paid);$("ovDue").textContent=moneyINR(Math.max(0,totalFees-paid));
  const tokenCount=await db.from("document_access_requests").select("id",{count:"exact",head:true}).eq("status","pending");$("ovTokenRequests").textContent=tokenCount.error?"—":String(tokenCount.count||0);
  const statusNames=STATUS_VALUES;
- $("ovStatusSummary").innerHTML=statusNames.map(st=>`<div class="item"><span>${esc(statusLabel(st))}</span><b style="float:right">${cases.filter(c=>c.status===st).length}</b></div>`).join("");
- $("ovDueList").innerHTML=dueCases.length?dueCases.slice(0,6).map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")}</b><div>${esc(c.document_name||c.work_type||"केस")} · <strong style="color:#b91c1c">${moneyINR(c._due)}</strong></div></div>`).join(""):'कोई बाकी भुगतान दर्ज नहीं है।';
- $("ovDeliveryList").innerHTML=undelivered.length?undelivered.slice(0,6).map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")}</b><div>${esc(c.document_name||c.work_type||"दस्तावेज")} · ${esc(statusLabel(c.status||"—"))}</div></div>`).join(""):'सभी दर्ज केस Delivered हैं।';
+ $("ovStatusSummary").innerHTML=statusNames.map((st,i)=>`<button type="button" class="secondary overview-link" data-status-view="${esc(st)}" style="width:100%;display:flex;justify-content:space-between;text-align:left"><span>${esc(statusLabel(st))}</span><b>${cases.filter(c=>c.status===st).length} · View</b></button>`).join("");
+ $("ovDueList").innerHTML=dueCases.length?dueCases.map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")}</b><div>${esc(c.document_name||c.work_type||"केस")} · <strong style="color:#b91c1c">${moneyINR(c._due)}</strong></div><div class="compact-actions"><button type="button" class="secondary" data-quick-payment="${c.id}">+ प्राप्त भुगतान दर्ज करें</button></div><div id="quick-payment-${c.id}"></div></div>`).join(""):'कोई बाकी भुगतान दर्ज नहीं है।';
+ $("ovDeliveryList").innerHTML=undelivered.length?undelivered.map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")}</b><div>${esc(c.document_name||c.work_type||"दस्तावेज")} · ${esc(statusLabel(c.status||"—"))}</div></div>`).join(""):'अभी कोई दस्तावेज Ready for Collection स्थिति में नहीं है।';
+ $("ovStatusSummary").querySelectorAll('[data-status-view]').forEach(b=>b.onclick=()=>openDashboardStatus(b.dataset.statusView));
+ $("ovDueList").querySelectorAll('[data-quick-payment]').forEach(b=>b.onclick=()=>showQuickPayment(b.dataset.quickPayment));
  $("ovRecentCustomers").innerHTML=customers.length?customers.slice(0,6).map(c=>`<div class="item"><b>${esc(c.full_name)}</b><div>${esc(c.mobile||"")}</div></div>`).join(""):'अभी कोई ग्राहक नहीं है।';
+}
+function openDashboardStatus(status){
+ const list=cases.filter(c=>normalizeStatus(c.status)===normalizeStatus(status));
+ const box=$("ovStatusCases");
+ if(!list.length){box.innerHTML='<div class="portal-note">इस स्थिति में कोई केस नहीं है।</div>';return;}
+ box.innerHTML=`<div class="portal-note"><b>${esc(statusLabel(status))}</b> — ${list.length} केस</div>`+list.map(c=>`<div class="item"><b>${esc(c.customers?.full_name||"ग्राहक")} · ${esc(c.document_name||c.work_type||"केस")}</b><div class="small muted">${esc(c.customers?.mobile||"")} · ${esc(c._partyNames||"")}</div><label>नई स्थिति<select data-dash-status="${c.id}">${STATUS_VALUES.map(st=>`<option value="${esc(st)}" ${st===c.status?'selected':''}>${esc(statusLabel(st))}</option>`).join('')}</select></label><div class="detail-grid" id="dash-reg-${c.id}" style="${c.registration_date&&c.registration_number?'display:none':''}"><label>Registration Date<input type="date" data-dash-reg-date="${c.id}" value="${esc(c.registration_date||'')}"></label><label>Registration Number<input data-dash-reg-no="${c.id}" value="${esc(c.registration_number||'')}" placeholder="Registration Number"></label></div><div class="compact-actions"><button type="button" data-dash-save-status="${c.id}">स्थिति अपडेट करें</button></div></div>`).join('');
+ box.querySelectorAll('[data-dash-status]').forEach(sel=>sel.onchange=()=>{const c=cases.find(x=>x.id===sel.dataset.dashStatus);const wrap=$(`dash-reg-${sel.dataset.dashStatus}`);if(wrap)wrap.style.display=(sel.value==='Document Delivered'&&(!c?.registration_date||!c?.registration_number))?'grid':'none';});
+ box.querySelectorAll('[data-dash-save-status]').forEach(btn=>btn.onclick=()=>saveDashboardStatus(btn.dataset.dashSaveStatus));
+}
+async function saveDashboardStatus(id){
+ const c=cases.find(x=>x.id===id);const status=document.querySelector(`[data-dash-status="${id}"]`)?.value;if(!c||!status)return;
+ const upd={status:normalizeStatus(status)};
+ if(status==='Document Delivered'&&(!c.registration_date||!c.registration_number)){
+  const date=$(`[data-dash-reg-date="${id}"]`)?.value;const number=$(`[data-dash-reg-no="${id}"]`)?.value.trim();
+  if(!date||!number){msg('सीधी डिलीवरी से पहले Registration Date और Registration Number दोनों भरना जरूरी है।');return;}
+  upd.registration_date=date;upd.registration_number=number;
+ }
+ if(status==='Document Delivered'){
+  const name=prompt('दस्तावेज किस व्यक्ति को दिया? पूरा नाम:',c.delivery_recipient_name||'');if(!name?.trim())return;
+  const mobile=prompt('प्राप्तकर्ता का मोबाइल नंबर:',c.delivery_recipient_mobile||'');if(!mobile?.trim())return;
+  const date=prompt('डिलीवरी तारीख YYYY-MM-DD:',c.delivery_date||today());if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+  upd.delivery_recipient_name=name.trim();upd.delivery_recipient_mobile=mobile.trim();upd.delivery_date=date;
+ }
+ const {error}=await db.from('work_cases').update(upd).eq('id',id);if(error){msg('स्थिति अपडेट नहीं हुई: '+error.message);return;}msg('केस की स्थिति अपडेट हो गई।');await loadCases();
+}
+function showQuickPayment(id){
+ const c=cases.find(x=>x.id===id);const box=$(`quick-payment-${id}`);if(!c||!box)return;
+ box.innerHTML=`<div class="portal-note"><b>प्राप्त भुगतान दर्ज करें</b><div class="small">बाकी: ${moneyINR(Math.max(0,Number(c.duty_fee||0)+Number(c.office_fee||0)+Number(c.other_fee||0)-Number(c._paid||0)))}</div><input type="number" min="0.01" step="0.01" id="qp-amount-${id}" placeholder="प्राप्त राशि ₹"><input type="date" id="qp-date-${id}" value="${today()}"><select id="qp-method-${id}"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Other</option></select><input id="qp-notes-${id}" placeholder="नोट्स (वैकल्पिक)"><button type="button" data-save-quick-payment="${id}">भुगतान सेव करें</button></div>`;
+ box.querySelector('[data-save-quick-payment]').onclick=async()=>{const amount=Number($(`qp-amount-${id}`).value||0);if(amount<=0){msg('सही प्राप्त राशि दर्ज करें।');return;}const {error}=await db.from('payments').insert({case_id:id,amount,status:'प्राप्त',payment_date:$(`qp-date-${id}`).value||today(),payment_method:$(`qp-method-${id}`).value,notes:$(`qp-notes-${id}`).value.trim()||null});if(error){msg('भुगतान सेव नहीं हुआ: '+error.message);return;}msg('प्राप्त भुगतान केस में जोड़ दिया गया।');await loadCases();};
 }
 function renderCases(){
  const box=$("caseList"); if(!box)return;
@@ -627,6 +658,14 @@ async function updateStatus(id,fromProfile=false){
    if(!upd.registration_number){msg("इस स्थिति में Registration Number भरना जरूरी है।");return;}
  }
  if(status==="Document Delivered"){
+   if(!c.registration_date||!c.registration_number){
+     const dateInput=fromProfile?document.querySelector(`[data-profile-registration-date="${id}"]`):document.querySelector(`[data-case-registration-date="${id}"]`);
+     const numberInput=fromProfile?document.querySelector(`[data-profile-registration-number="${id}"]`):document.querySelector(`[data-case-registration-number="${id}"]`);
+     const regDate=dateInput?.value||prompt("सीधी डिलीवरी से पहले Registration Date दर्ज करें (YYYY-MM-DD):","");
+     const regNo=numberInput?.value?.trim()||prompt("सीधी डिलीवरी से पहले Registration Number दर्ज करें:","");
+     if(!regDate||!/^\d{4}-\d{2}-\d{2}$/.test(regDate)||!regNo?.trim()){msg("सीधी डिलीवरी के लिए Registration Date और Registration Number दोनों जरूरी हैं।");return;}
+     upd.registration_date=regDate;upd.registration_number=regNo.trim();
+   }
    const name=prompt("दस्तावेज किस व्यक्ति को दिया? प्राप्तकर्ता का पूरा नाम (जरूरी):",c.delivery_recipient_name||"");
    if(!name||!name.trim()){msg("प्राप्तकर्ता का नाम जरूरी है। स्थिति नहीं बदली गई।");return;}
    const mobile=prompt("प्राप्तकर्ता का मोबाइल नंबर (जरूरी):",c.delivery_recipient_mobile||"");
