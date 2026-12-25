@@ -74,6 +74,17 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
 .admin-office-banner .banner-adv-box{background:rgba(255,255,255,.10);border:1px solid rgba(198,155,69,.4);border-radius:8px;padding:8px 10px}
 .admin-office-banner .banner-adv-box b{color:#f6d98e;display:block;font-size:13.5px}
 @media(max-width:750px){.admin-office-banner-grid{grid-template-columns:1fr}.admin-office-banner .banner-advs{grid-template-columns:1fr}}
+/* Customer additional services */
+.additional-services{margin-top:18px;padding:16px;border:1px solid #d8e1ec;border-radius:14px;background:#f8fafc}
+.additional-services h3{margin:0 0 5px;color:#17365d}
+.additional-services .tool-group-title{font-size:13px;font-weight:800;color:#64748b;margin:15px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.additional-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.additional-tool-btn{min-height:66px;margin:0!important;display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;padding:12px!important;border:1px solid #d7e1ec!important;background:#fff!important;color:#17365d!important;border-radius:11px!important;font-weight:750;box-shadow:0 2px 5px rgba(15,39,69,.06)}
+.additional-tool-btn .tool-icon{font-size:23px;line-height:1}
+.additional-tool-btn:active{transform:translateY(1px)}
+@media(max-width:520px){.additional-tools-grid{grid-template-columns:1fr 1fr;gap:8px}.additional-tool-btn{font-size:13px;padding:10px!important;min-height:62px}}
+
+
 </style></head>
 <body>
 <header>
@@ -118,6 +129,27 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
    <span>📲</span> <span data-hi="Android App (APK) डाउनलोड करें" data-en="Download Android App (APK)">Android App (APK) डाउनलोड करें</span>
   </button>
  </div>
+ <section class="additional-services" id="customerAdditionalServices" aria-labelledby="additionalServicesTitle">
+  <h3 id="additionalServicesTitle">🧰 Additional Services &amp; Tools</h3>
+  <div class="small muted">ग्राहकों के लिए अतिरिक्त सरकारी पोर्टल और उपयोगी टूल</div>
+  <div class="tool-group-title">Government Portals</div>
+  <div class="additional-tools-grid">
+   <button type="button" class="additional-tool-btn" data-additional-tool="जमाबंदी"><span class="tool-icon">📄</span><span>जमाबंदी</span></button>
+   <button type="button" class="additional-tool-btn" data-additional-tool="GIS Urban Portal"><span class="tool-icon">🗺️</span><span>GIS Urban Portal</span></button>
+   <button type="button" class="additional-tool-btn" data-additional-tool="Epanjiyan"><span class="tool-icon">📝</span><span>Epanjiyan</span></button>
+   <button type="button" class="additional-tool-btn" data-additional-tool="Egras (eChallan)"><span class="tool-icon">🧾</span><span>Egras (eChallan)</span></button>
+   <button type="button" class="additional-tool-btn" data-additional-tool="Estamping"><span class="tool-icon">🖋️</span><span>Estamping</span></button>
+  </div>
+  <div class="tool-group-title">Calculation Tool</div>
+  <div class="additional-tools-grid">
+   <button type="button" class="additional-tool-btn" data-additional-tool="Property Calculation"><span class="tool-icon">🧮</span><span>Property Calculation</span></button>
+  </div>
+  <div class="tool-group-title">PDF &amp; Image Tools</div>
+  <div class="additional-tools-grid">
+   <button type="button" class="additional-tool-btn" data-additional-tool="PDF RESIZER"><span class="tool-icon">📑</span><span>PDF RESIZER</span></button>
+   <button type="button" class="additional-tool-btn" data-additional-tool="IMAGE RESIZER"><span class="tool-icon">🖼️</span><span>IMAGE RESIZER</span></button>
+  </div>
+ </section>
 </section>
 <section class="card hidden" id="loginBox"><h2>Admin Login</h2>
 <input id="email" type="email" placeholder="Admin Email" autocomplete="off">
@@ -956,5 +988,6 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+document.querySelectorAll('[data-additional-tool]').forEach(btn=>{btn.addEventListener('click',()=>{const tool=btn.getAttribute('data-additional-tool')||'यह टूल';alert(tool+' का फीचर अगले अपडेट में सक्रिय किया जाएगा।');});});
 </script>
 </body></html>
