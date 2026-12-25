@@ -74,32 +74,6 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
 .admin-office-banner .banner-adv-box{background:rgba(255,255,255,.10);border:1px solid rgba(198,155,69,.4);border-radius:8px;padding:8px 10px}
 .admin-office-banner .banner-adv-box b{color:#f6d98e;display:block;font-size:13.5px}
 @media(max-width:750px){.admin-office-banner-grid{grid-template-columns:1fr}.admin-office-banner .banner-advs{grid-template-columns:1fr}}
-
-/* Customer portal document cards */
-#customerSearchResults{display:block;background:transparent;border:0;padding:0;box-shadow:none}
-.portal-doc-card{background:#fff;border:1px solid #d7e1ec;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 5px 0 rgba(15,39,69,.06),0 10px 22px rgba(15,39,69,.09)}
-.portal-doc-card>strong{display:block;color:#17365d;font-size:17px!important;line-height:1.4;margin:0 0 9px}
-.portal-doc-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px}
-.portal-doc-field{min-width:0;background:#f5f8fc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 10px;overflow-wrap:anywhere}
-.portal-doc-label{display:block;color:#64748b;font-size:11px;font-weight:700;margin-bottom:4px}
-.portal-doc-value{display:block;color:#172033;font-size:14px;font-weight:600;line-height:1.45}
-.portal-doc-field:nth-child(2){border-color:#e4d4ad;background:#fffaf0}
-.portal-doc-field:nth-child(2) .portal-doc-value{color:#76551d}
-.portal-doc-card .portal-doc-open{width:100%;margin:4px 0 0}
-.portal-doc-card .portal-result{margin-top:10px}
-@media(max-width:600px){.portal-doc-card{padding:12px}.portal-doc-meta{grid-template-columns:1fr;gap:7px}.portal-doc-value{font-size:13.5px}}
-
-
-/* Customer additional services */
-.additional-services{margin-top:18px;padding:16px;border:1px solid #d8e1ec;border-radius:14px;background:#f8fafc}
-.additional-services h3{margin:0 0 5px;color:#17365d}
-.additional-services .tool-group-title{font-size:13px;font-weight:800;color:#64748b;margin:15px 0 8px;text-transform:uppercase;letter-spacing:.04em}
-.additional-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.additional-tool-btn{min-height:66px;margin:0!important;display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;padding:12px!important;border:1px solid #d7e1ec!important;background:#fff!important;color:#17365d!important;border-radius:11px!important;font-weight:750;box-shadow:0 2px 5px rgba(15,39,69,.06)}
-.additional-tool-btn .tool-icon{font-size:23px;line-height:1}
-.additional-tool-btn:active{transform:translateY(1px)}
-@media(max-width:520px){.additional-tools-grid{grid-template-columns:1fr 1fr;gap:8px}.additional-tool-btn{font-size:13px;padding:10px!important;min-height:62px}}
-
 </style></head>
 <body>
 <header>
@@ -144,28 +118,6 @@ header{background:linear-gradient(135deg,#0f2947 0%,#17365d 52%,#1f4b7a 100%);bo
    <span>📲</span> <span data-hi="Android App (APK) डाउनलोड करें" data-en="Download Android App (APK)">Android App (APK) डाउनलोड करें</span>
   </button>
  </div>
-
- <section class="additional-services" id="customerAdditionalServices" aria-labelledby="additionalServicesTitle">
-  <h3 id="additionalServicesTitle">🧰 Additional Services &amp; Tools</h3>
-  <div class="small muted">ग्राहकों के लिए अतिरिक्त सरकारी पोर्टल और उपयोगी टूल</div>
-  <div class="tool-group-title">Government Portals</div>
-  <div class="additional-tools-grid">
-   <button type="button" class="additional-tool-btn" data-additional-tool="जमाबंदी"><span class="tool-icon">📄</span><span>जमाबंदी</span></button>
-   <button type="button" class="additional-tool-btn" data-additional-tool="GIS Urban Portal"><span class="tool-icon">🗺️</span><span>GIS Urban Portal</span></button>
-   <button type="button" class="additional-tool-btn" data-additional-tool="Epanjiyan"><span class="tool-icon">📝</span><span>Epanjiyan</span></button>
-   <button type="button" class="additional-tool-btn" data-additional-tool="Egras (eChallan)"><span class="tool-icon">🧾</span><span>Egras (eChallan)</span></button>
-   <button type="button" class="additional-tool-btn" data-additional-tool="Estamping"><span class="tool-icon">🖋️</span><span>Estamping</span></button>
-  </div>
-  <div class="tool-group-title">Calculation Tool</div>
-  <div class="additional-tools-grid">
-   <button type="button" class="additional-tool-btn" data-additional-tool="Property Calculation"><span class="tool-icon">🧮</span><span>Property Calculation</span></button>
-  </div>
-  <div class="tool-group-title">PDF &amp; Image Tools</div>
-  <div class="additional-tools-grid">
-   <button type="button" class="additional-tool-btn" data-additional-tool="PDF RESIZER"><span class="tool-icon">📑</span><span>PDF RESIZER</span></button>
-   <button type="button" class="additional-tool-btn" data-additional-tool="IMAGE RESIZER"><span class="tool-icon">🖼️</span><span>IMAGE RESIZER</span></button>
-  </div>
- </section>
 </section>
 <section class="card hidden" id="loginBox"><h2>Admin Login</h2>
 <input id="email" type="email" placeholder="Admin Email" autocomplete="off">
@@ -730,9 +682,6 @@ $("documentCase").onchange=e=>loadDocuments(e.target.value);
 // Customer Portal: redeems a server-validated, one-time token. No payment data is queried or displayed.
 $("showAdminBtn").onclick=async()=>{$("customerPortal").classList.add("hidden");if(db.auth.getSession){const valid=await enforceAdminSessionLimit();if(valid){$("dashboard").classList.remove("hidden");$("loginBox").classList.add("hidden");}else{$("loginBox").classList.remove("hidden");$("dashboard").classList.add("hidden");}}else{$("loginBox").classList.remove("hidden");}};
 $("showCustomerBtn").onclick=()=>{$("dashboard").classList.add("hidden");$("loginBox").classList.add("hidden");$("mfaBox").classList.add("hidden");$("customerPortal").classList.remove("hidden");$("customerSearchResults").textContent="अपना खोज विकल्प चुनकर जानकारी भरें।";window.scrollTo({top:0,behavior:"smooth"});};
-
-// Additional customer tools: buttons are visible to every customer; tool functionality will be added individually.
-document.querySelectorAll('[data-additional-tool]').forEach(btn=>{btn.addEventListener('click',()=>{const tool=btn.getAttribute('data-additional-tool')||'यह टूल';alert(tool+' का फीचर अगले अपडेट में सक्रिय किया जाएगा।');});});
 // Customer document flow: search -> request token -> enter token on the matching document -> download.
 const searchModeInputs=[...document.querySelectorAll('input[name="portalSearchMode"]')];
 function updateSearchMode(){const mode=document.querySelector('input[name="portalSearchMode"]:checked')?.value||"mobile";$("mobileSearchFields").classList.toggle("hidden",mode!=="mobile");$("detailsSearchFields").classList.toggle("hidden",mode!=="details");$("customerSearchResults").textContent=mode==="mobile"?"मोबाइल नंबर डालकर दस्तावेज खोजें।":"नाम और दस्तावेज की तारीख या दस्तावेज नंबर डालें।";}
@@ -759,7 +708,7 @@ $("searchCustomerDocsBtn").onclick=async()=>{
   if(!portalMatches.length){out.textContent="दी गई जानकारी से कोई दस्तावेज नहीं मिला।";return;}
 
   for(const d of portalMatches){
-   const card=document.createElement("div");card.className="portal-doc-card";
+   const card=document.createElement("div");card.className="item";
    const title=document.createElement("strong");title.style.fontSize="16px";title.textContent=d.document_type||d.work_type||"Case / Work";
 
    // 1. सबसे पहले बड़ा और Bold Status एवं Delivered to बॉक्स
@@ -802,7 +751,7 @@ $("searchCustomerDocsBtn").onclick=async()=>{
    details.push("अन्य विवरण / Other Details: "+showValue(d.other_details||d.notes));
    details.forEach(line=>{const row=document.createElement("p");row.style.margin="5px 0";row.textContent=line;meta.append(row);});
 
-   const openReq=document.createElement("button");openReq.className="portal-doc-open";openReq.textContent="दस्तावेज खोलें / Open Document";
+   const openReq=document.createElement("button");openReq.textContent="दस्तावेज खोलें / Open Document";
    const area=document.createElement("div");area.className="portal-result hidden";
    const readyStatuses=["Document Available at Office / Ready for Collection","Document Delivered","Document Delivered / ग्राहक को सुपुर्द"];
    if(!d.id){openReq.disabled=true;openReq.textContent="दस्तावेज अभी अपलोड नहीं है / Document Not Uploaded";}
